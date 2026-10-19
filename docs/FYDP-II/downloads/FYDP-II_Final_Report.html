@@ -2,242 +2,615 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>FYDP-II Final Report</title>
+  <title>Alumni Management and Networking System — FYDP Report</title>
   <style>
-  :root { --ink:#201E1F; --muted:#5c5856; --line:#e6ddd4; --paper:#fffdf8; --accent:#FF4000; }
-  * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); background: var(--paper); margin: 0; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 36px 28px 64px; }
-  .toolbar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 28px; display: flex; gap: 12px; align-items: center; }
-  .toolbar a, .toolbar button { background: var(--accent); color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; }
-  h1 { font-size: 1.8rem; margin: 0 0 8px; }
-  h2 { margin-top: 1.6em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-  h3 { margin-top: 1.2em; }
-  p, li { line-height: 1.55; }
-  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 0.95rem; }
-  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: #f7efe6; }
-  pre { background: #201E1F; color: #FEEFDD; padding: 12px 14px; overflow: auto; border-radius: 8px; font-size: 0.85rem; }
-  code { font-family: Consolas, "Courier New", monospace; }
-  p code { background: #f3eee6; padding: 1px 5px; border-radius: 4px; }
-  hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
-  .meta { color: var(--muted); margin-bottom: 24px; }
-  @media print {
-    .toolbar { display: none; }
-    body { background: #fff; }
-    .wrap { padding: 0; max-width: none; }
-    a { color: inherit; text-decoration: none; }
-  }
-</style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.45;
+      color: #111;
+      background: #fff;
+    }
+    h1, h2, h3, h4 { font-family: "Times New Roman", Times, serif; color: #111; page-break-after: avoid; }
+    h1 { font-size: 16pt; text-align: center; margin: 0 0 14px; }
+    h2 { font-size: 14pt; margin: 22px 0 10px; border-bottom: 1px solid #222; padding-bottom: 3px; }
+    h3 { font-size: 12.5pt; margin: 16px 0 8px; }
+    h4 { font-size: 12pt; margin: 12px 0 6px; font-style: italic; }
+    p { margin: 0 0 9px; text-align: justify; }
+    ul, ol { margin: 0 0 10px 22px; }
+    li { margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 11pt; }
+    th, td { border: 1px solid #333; padding: 5px 7px; vertical-align: top; text-align: left; }
+    th { background: #efefef; }
+    .page { page-break-after: always; min-height: 240mm; position: relative; padding-bottom: 18px; }
+    .page:last-child { page-break-after: auto; }
+    .center { text-align: center; }
+    .muted { color: #444; }
+    .seal {
+      width: 200px;
+      height: 200px;
+      margin: 8px auto 6px;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      overflow: visible !important;
+      border-radius: 0 !important;
+      clip: auto !important;
+      clip-path: none !important;
+      display: block;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .seal img {
+      width: 200px !important;
+      height: 200px !important;
+      max-width: none !important;
+      max-height: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: none !important;
+      overflow: visible !important;
+      object-fit: contain !important;
+      object-position: center;
+      clip-path: none !important;
+      display: block;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .cover-title { font-size: 18pt; font-weight: bold; letter-spacing: 0.4px; margin: 8px 0; }
+    .cover-sub { font-size: 13pt; margin: 6px 0 14px; }
+    .box { border: 1.4px solid #222; padding: 14px 16px 18px; margin-top: 10px; }
+    .sig { margin-top: 18px; }
+    .sig-line { border-bottom: 1px solid #111; display: inline-block; min-width: 220px; height: 22px; }
+    .decl-head {
+      text-align: center;
+      font-size: 13.5pt;
+      font-weight: bold;
+      letter-spacing: 1.4px;
+      text-decoration: underline;
+      margin: 28px 0 20px;
+      border-bottom: none;
+    }
+    .decl-para {
+      text-align: justify;
+      font-size: 11.5pt;
+      line-height: 1.55;
+      margin: 0 6px 22px;
+    }
+    .decl-sigs {
+      display: flex;
+      justify-content: space-between;
+      gap: 48px;
+      margin-top: 40px;
+    }
+    .decl-sigs .col { width: 46%; }
+    .decl-sigs .label { font-style: italic; margin-bottom: 22px; }
+    .decl-name {
+      border-bottom: 1px solid #111;
+      margin: 0 0 28px;
+      padding: 0 0 4px;
+      min-height: 26px;
+      font-weight: 600;
+      width: 100%;
+      display: block;
+      box-sizing: border-box;
+    }
+    .footer-line { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #333; font-size: 9.5pt; padding-top: 4px; }
+    .toc { margin: 4px 0 0; }
+    .toc-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0;
+      margin: 1px 0;
+      line-height: 1.35;
+      font-size: 12pt;
+    }
+    .toc-row.l1 { font-weight: bold; margin-top: 7px; }
+    .toc-row.l2 { padding-left: 22px; font-weight: normal; }
+    .toc-row.l3 { padding-left: 44px; font-weight: normal; font-size: 11.5pt; }
+    .toc-title { flex: 0 1 auto; }
+    .toc-dots {
+      flex: 1 1 auto;
+      border-bottom: 1.4px dotted #222;
+      margin: 0 6px 3px;
+      min-width: 16px;
+      height: 0;
+    }
+    .toc-page {
+      white-space: nowrap;
+      min-width: 1.6em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .lof-head { font-weight: bold; margin: 14px 0 6px; font-size: 12.5pt; }
+    .fig { border: 1px solid #999; padding: 12px; margin: 12px 0 6px; background: #fafafa; font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; white-space: pre; line-height: 1.35; }
+    .caption { font-size: 10.5pt; font-style: italic; text-align: center; margin: 0 0 14px; }
+    .keep { page-break-inside: avoid; }
+    @media print {
+      .no-print { display: none !important; }
+      .seal, .seal img {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+        overflow: visible !important;
+        object-fit: contain !important;
+        border-radius: 0 !important;
+        clip-path: none !important;
+      }
+    }
+    .toolbar.no-print {
+      font-family: "Segoe UI", Arial, sans-serif; background: #1a3a6b; color: #fff;
+      padding: 10px 16px; display: flex; gap: 12px; align-items: center;
+    }
+    .toolbar.no-print button, .toolbar.no-print a {
+      background: #c9a227; color: #111; border: 0; padding: 7px 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+  </style>
 </head>
 <body>
-  <div class="toolbar">
-    <button onclick="window.print()">Print / Save as PDF</button>
-    <a href="./index.html">All downloads</a>
+  <div class="toolbar no-print">
+    <strong>FYDP-II Final Report — print or Save as PDF</strong>
+    <button onclick="window.print()">Print / Save PDF</button>
   </div>
-  <div class="wrap">
-    <p class="meta">AMPNS · University of Southern Punjab · FYDP-II · October 2026</p>
-    <h1>Alumni Management and Professional Networking System (AMPNS)</h1>
-<p><strong>FYDP-II Final Report</strong></p>
-<p>University of Southern Punjab  </p>
-<p>Faculty of Computer Science &amp; Information Technology  </p>
-<p>Department of Computer Science &amp; IT</p>
-<p><strong>Submitted by</strong>  </p>
-<p>Sanyha Fatima  </p>
-<p>Humna</p>
-<p><strong>Submission deadline:</strong> 19 October 2026</p>
-<hr />
-<h2>Declaration</h2>
-<p>We declare that this FYDP-II report and the accompanying software are our original work, completed under departmental supervision. Material taken from other sources is acknowledged. The system submitted on the USB matches this report.</p>
-<p><strong>Group members:</strong> Sanyha Fatima, Humna  </p>
-<p><strong>Date:</strong> October 2026</p>
-<hr />
-<h2>Abstract</h2>
-<p>Alumni records at many Pakistani universities still live in spreadsheets and informal chat groups. That makes identity hard to verify, mentorship informal, and HEC-style employment reporting unreliable. This project implements the <strong>Alumni Management and Professional Networking System (AMPNS)</strong>: a three-tier web portal with four roles (Admin, Alumni, Student, Accreditation Viewer).</p>
-<p>Students and alumni register with a university registration number. The server looks up the official Google Sheet, creates a pending account, and an administrator verifies the University ID before login. Alumni maintain professional profiles (employment history, skills, privacy, mentor badge). Students search the alumni directory, apply through a Referral Hub, request mentors, and RSVP to campus events. Administrators verify users, assign roles, moderate jobs, create events, and export reports. Accreditation viewers export employment, mentorship, and event participation as CSV or PDF.</p>
-<p>The implementation stack is Next.js 15, Node.js + Express + TypeScript, and MySQL/MariaDB, with JWT and bcrypt authentication. This report describes the problem, requirements, design, implementation, testing, and how to run the submitted system.</p>
-<hr />
-<h2>Acknowledgements</h2>
-<p>We thank the Department of Computer Science &amp; IT, University of Southern Punjab, our FYDP supervisor, and the evaluation committee. Demo data and the shared university sheet are used only for academic demonstration.</p>
-<hr />
-<h2>Table of contents</h2>
-<ol>
-<li>Introduction  </li>
-<li>Problem statement and objectives  </li>
-<li>Scope and limitations  </li>
-<li>Literature and related systems  </li>
-<li>Requirements summary  </li>
-<li>System design  </li>
-<li>Implementation  </li>
-<li>Testing  </li>
-<li>Results and demonstration  </li>
-<li>Conclusion and future work  </li>
-<li>References  </li>
-</ol>
-<p>Appendix A — Demo logins  </p>
-<p>Appendix B — USB contents  </p>
-<hr />
-<h2>1. Introduction</h2>
-<p>AMPNS is the FYDP-II implementation of the Alumni Management and Professional Networking System specified in FYDP-I (SRS). FYDP-I defined the problem, actors, and functional requirements FR-1 to FR-10. FYDP-II delivers a running system, a seeded database, academic diagrams, and this report.</p>
-<p>The product is a browser-based portal. The presentation tier is Next.js. The application tier is a REST API. The data tier is a relational database in third normal form. Role-based access control (RBAC) is enforced on both the API (<code>requireAuth</code>) and the portal shell.</p>
-<hr />
-<h2>2. Problem statement and objectives</h2>
-<h3>2.1 Problem</h3>
-<p>Without a verified alumni ledger:</p>
-<ul>
-<li>Identity is not tied to a university registration number.</li>
-<li>Job referrals happen off-system, so departments cannot see outcomes.</li>
-<li>Mentorship has no Pending → Active → Completed lifecycle.</li>
-<li>Event attendance is not exportable.</li>
-<li>Accreditation offices cannot attach consistent CSV/PDF extracts to a review pack.</li>
-</ul>
-<h3>2.2 Objectives</h3>
-<ol>
-<li>Register users from official university records (registration-number lookup).</li>
-<li>Enforce four-role RBAC with administrator verification.</li>
-<li>Provide an alumni profile builder with employment history, skills, and privacy.</li>
-<li>Provide a Referral Hub (post, recommend to department, apply, inbox).</li>
-<li>Provide campus events with RSVP capacity, attendance, and CSV export.</li>
-<li>Provide an Alumni–Student Bridge (directory, request, accept/decline/complete, sessions).</li>
-<li>Provide employment, mentorship, and event reports for the Accreditation Viewer.</li>
-<li>Ship a reproducible run path (Docker or local Node + MySQL) and a USB README.</li>
-</ol>
-<hr />
-<h2>3. Scope and limitations</h2>
-<p><strong>In scope (v1.0):</strong> FR-1 to FR-10 as implemented: auth, RBAC, profiles, jobs, events, mentorship, notifications, reports, department codes, sheet-based sign-up, forgot-password email, LinkedIn apply URL on jobs.</p>
-<p><strong>Out of scope (SRS 4.5 / 7.3):</strong> native mobile app, WebSocket chat, AI mentor matching, LMS sync, bulk legacy CSV import, Urdu UI.</p>
-<hr />
-<h2>4. Literature and related systems</h2>
-<p>University alumni products (Salesforce Nonprofit, Almabase, LinkedIn Alumni) are commercial and rarely match a local registration sheet plus HEC-style extracts. AMPNS is a teaching-scale, on-premises system: verified <code>.edu</code> / sheet identity, mentorship state machine, and three accreditation reports. It is not an LMS and does not replace the student information system.</p>
-<hr />
-<h2>5. Requirements summary</h2>
-<table>
-<tr><th>ID</th><th>Requirement</th><th>Implementation</th></tr>
-<tr><td>FR-1</td><td>Registration</td><td><code>GET /api/auth/lookup</code>, <code>POST /api/auth/register</code> from Google Sheet</td></tr>
-<tr><td>FR-2</td><td>Login / logout</td><td>JWT cookie + Bearer, bcrypt 12</td></tr>
-<tr><td>FR-3</td><td>RBAC</td><td>Admin, Alumni, Student, Viewer; admin is API superuser</td></tr>
-<tr><td>FR-4</td><td>Profile</td><td>Multi-step builder, completeness, employment, skills, privacy</td></tr>
-<tr><td>FR-5</td><td>Alumni directory</td><td>Search/filter verified alumni</td></tr>
-<tr><td>FR-6</td><td>Referral Hub</td><td>Post, recommend, apply, inbox, LinkedIn URL</td></tr>
-<tr><td>FR-7</td><td>Events</td><td>Create/edit, RSVP, capacity, attendance CSV</td></tr>
-<tr><td>FR-8</td><td>Mentorship</td><td>Directory, request board, lifecycle, sessions</td></tr>
-<tr><td>FR-9</td><td>Notifications</td><td>In-app list; Resend for password reset</td></tr>
-<tr><td>FR-10</td><td>Reports</td><td>Employment, mentorship, events — CSV/PDF</td></tr>
-</table>
-<p>Non-functional: parameterized SQL, HTTPS-ready cookies (<code>secure</code> false on localhost), rate limits on auth routes, responsive layout below 960 px.</p>
-<hr />
-<h2>6. System design</h2>
-<h3>6.1 Architecture</h3>
-<p>Three-tier client–server:</p>
-<pre><code>Browser → Next.js (port 3000) → Express /api/* (port 4000) → MySQL/MariaDB (3306)</code></pre>
-<p>Next.js proxies <code>/api/*</code> to Express in development so the browser stays same-origin (avoids “Failed to fetch” when using <code>127.0.0.1</code>).</p>
-<h3>6.2 Actors and use cases</h3>
-<ul>
-<li><strong>Student:</strong> register, search alumni, apply for jobs, request mentor, RSVP, notifications.</li>
-<li><strong>Alumni:</strong> profile, post jobs, applications inbox, accept mentorship, RSVP, Get in Touch (mailto).</li>
-<li><strong>Admin:</strong> verify/suspend, assign roles, moderate jobs, mentorship oversight, create events, reports, departments.</li>
-<li><strong>Viewer:</strong> read-only reports and event attendance.</li>
-</ul>
-<h3>6.3 Mentorship lifecycle</h3>
-<p>Student opens directory → filters → Open to mentor → personal statement → <strong>Pending</strong> → alumni Accept / Decline → <strong>Active</strong> → optional session notes → <strong>Completed</strong>. Students can also post an open request; alumni use <strong>Get in Touch</strong> (<code>mailto:</code>).</p>
-<h3>6.4 Data model (logical)</h3>
-<p>Core entities: <code>Users</code>, <code>Departments</code>, <code>Profiles</code>, <code>Skills</code>, <code>Jobs</code>, <code>Job_Applications</code>, <code>Events</code>, <code>Event_Participants</code>, <code>Mentorships</code>, <code>Mentorship_Requests</code>, <code>Mentorship_Sessions</code>, <code>Employment_History</code>, <code>Notifications</code>.</p>
-<p>Foreign keys use <code>ON DELETE CASCADE</code>. Queries use <code>mysql2</code> placeholders (<code>?</code>).</p>
-<h3>6.5 Department codes</h3>
-<p>Departments are stored as short codes and shown with a numeric prefix, for example <code>01-CS</code> (Computer Science), <code>02-IT</code>, <code>03-SE</code>. Sign-up maps Google Sheet Program ID 1/2/3 to CS/IT/SE. Dropdowns use the same catalog.</p>
-<h3>6.6 Security</h3>
-<ul>
-<li>Passwords: bcrypt cost 12.  </li>
-<li>Sessions: JWT HS256, httpOnly cookie, SameSite Lax.  </li>
-<li>Unverified non-admin users receive 403.  </li>
-<li>Admin cannot be created from the public register form. Role assignment is admin-only (<code>alumni</code> / <code>student</code> / <code>viewer</code>).  </li>
-<li>Auth and lookup routes are rate-limited.</li>
-</ul>
-<hr />
-<h2>7. Implementation</h2>
-<h3>7.1 Repository layout</h3>
-<pre><code>apps/web          Next.js portal
-apps/api          Express API, seed, SRS tests
-mysql/init.sql    Schema
-docs/             Academic notes and this FYDP-II pack
-docker-compose.yml</code></pre>
-<h3>7.2 Presentation</h3>
-<p><code>apps/web</code> uses the App Router. Portal routes sit under <code>app/(portal)/</code> with a shared <code>Shell</code> (sidebar by role). Auth state is a React context reading <code>/api/auth/me</code>.</p>
-<h3>7.3 Application</h3>
-<p><code>apps/api/src/index.ts</code> mounts routers: auth, admin, profiles, jobs, mentorships, events, notifications, reports, dashboard. <code>ensureSchema()</code> applies <code>mysql/init.sql</code> on boot. <code>seedAll()</code> fills demo data when <code>Users</code> is empty.</p>
-<h3>7.4 Sign-up from the university sheet</h3>
-<p>The user enters only a registration number and a password. The API fetches the shared sheet (CSV), matches the number (case-insensitive, exact), and writes name, email, department code, and student/alumni role from Status. Unknown numbers return *No record found*. Example sheet IDs: <code>BSCS-0231A22-1</code>, <code>BSCS-0231A22-2</code>, <code>BSEng-0231A22-3</code>.</p>
-<h3>7.5 Stack amendment versus FYDP-I SRS</h3>
-<p>The June SRS allowed React + Laravel/XAMPP <strong>or</strong> Node. Implementation uses Next.js + Express + Docker/MySQL. Functional requirements are unchanged. SMTP for job recommend is replaced by in-app notifications; password reset uses Resend.</p>
-<hr />
-<h2>8. Testing</h2>
-<p>Automated SRS IDs live in <code>apps/api/src/srs-tests.ts</code> (<code>npm run test:srs</code>):</p>
-<table>
-<tr><th>ID</th><th>Check</th></tr>
-<tr><td>TC-AUTH-01</td><td>Verified alumni login returns JWT</td></tr>
-<tr><td>TC-AUTH-02</td><td>Wrong password → 401</td></tr>
-<tr><td>TC-AUTH-03</td><td>Student cannot list admin users</td></tr>
-<tr><td>TC-AUTH-04 / TC-RBAC-01</td><td>Admin users API; student cannot PATCH role</td></tr>
-<tr><td>TC-PROF-01 / 02</td><td>Profile save; privacy hide</td></tr>
-<tr><td>TC-JOB-01 / 02</td><td>Job post; department recommend notification</td></tr>
-<tr><td>TC-EVT-01 / 02</td><td>Event create; student RSVP</td></tr>
-<tr><td>TC-MENT-01 / 02</td><td>Mentorship request; accept → Active</td></tr>
-<tr><td>TC-RPT-01</td><td>Dashboard totals</td></tr>
-</table>
-<p>Manual viva path is documented in <code>docs/DEMO_SCRIPT.md</code> (register → admin verify → alumni job → student apply/mentor → reports).</p>
-<hr />
-<h2>9. Results and demonstration</h2>
-<p>A seeded instance demonstrates:</p>
-<ul>
-<li>Admin dashboard with pending-verification count.  </li>
-<li>Alumni directory of verified alumni with mentor chips.  </li>
-<li>Referral Hub listings and student applications.  </li>
-<li>Mentorship board with Get in Touch.  </li>
-<li>Event calendar and attendance export.  </li>
-<li>Viewer CSV/PDF reports.</li>
-</ul>
-<p>Demo password for all seeded accounts: <code>Password123!</code>.</p>
-<p>Portal: <code>http://127.0.0.1:3000/</code>  </p>
-<p>API: <code>http://127.0.0.1:4000/api/health</code></p>
-<hr />
-<h2>10. Conclusion and future work</h2>
-<p>AMPNS delivers a complete v1.0 Alumni–Student Bridge with verified identity, RBAC, and accreditation extracts. Future work (SRS 7.4): native mobile client, real-time messaging, AI mentor matching, LMS sync, and Urdu UI.</p>
-<hr />
-<h2>11. References</h2>
-<ol>
-<li>AMPNS Software Requirements Specification (FYDP-I), University of Southern Punjab, 2026.  </li>
-<li>Higher Education Commission of Pakistan, computing programme review guidance (employment outcomes and student support).  </li>
-<li>Next.js documentation, https://nextjs.org/docs  </li>
-<li>Express.js documentation, https://expressjs.com  </li>
-<li>MySQL 8 reference manual, https://dev.mysql.com/doc/  </li>
-<li>JSON Web Token (RFC 7519).  </li>
-<li><code>docs/SRS_STACK_AMENDMENT.md</code>, <code>docs/DIAGRAMS.md</code>, <code>docs/TEST_REPORT.md</code>, <code>docs/HEC_ACCREDITATION.md</code> (this repository).</li>
-</ol>
-<hr />
-<h2>Appendix A — Demo logins</h2>
-<table>
-<tr><th>Role</th><th>Email</th><th>Password</th></tr>
-<tr><td>Admin</td><td>admin@usp.edu.pk</td><td>Password123!</td></tr>
-<tr><td>Alumni</td><td>alumni@usp.edu.pk</td><td>Password123!</td></tr>
-<tr><td>Student</td><td>student@usp.edu.pk</td><td>Password123!</td></tr>
-<tr><td>Viewer</td><td>viewer@usp.edu.pk</td><td>Password123!</td></tr>
-<tr><td>Pending</td><td>pending@usp.edu.pk</td><td>Password123!</td></tr>
-</table>
-<hr />
-<h2>Appendix B — USB contents (FYDP-II notice)</h2>
-<p>Each group must submit:</p>
-<ol>
-<li><strong>Printed report:</strong> one complete, ring-bound copy of this FYDP-II final report.  </li>
-<li><strong>USB flash drive:</strong></li>
-</ol>
-<ul>
-<li>Digital copy of this final report  </li>
-<li>Full source code (repository without <code>node_modules</code> / <code>.next</code>)  </li>
-<li>Database schema (<code>ampns-schema.sql</code>) and dataset notes  </li>
-<li>README with title, tools, requirements, install, dependencies, database, and run steps  </li>
-</ul>
-<p>See <code>docs/FYDP-II/README.md</code> and <code>docs/FYDP-II/USB_ASSEMBLY_GUIDE.md</code>.</p>
-<p><strong>Supervisor note:</strong> Students who have not submitted FYDP-I SRS, Project Allocation Form, and Progress Report Form are not eligible for FYDP-II submission (departmental notification, deadline 19 October 2026).</p>
-  </div>
+
+  <!-- 1. TITLE / COVER (from SRS first page, title edited) -->
+  <section class="page center">
+    <p style="margin-top:18px;font-size:11pt;">University of Southern Punjab, Multan</p>
+    <p>Department of Computer Science &amp; IT</p>
+    <p>BS Computer Science</p>
+    <div class="seal">
+      <img src="data:image/png;base64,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" width="200" height="200" alt="University of Southern Punjab emblem" />
+    </div>
+    <p class="cover-title">ALUMNI MANAGEMENT AND<br>NETWORKING SYSTEM</p>
+    <p class="cover-sub">FINAL YEAR DESIGN PROJECT (FYDP) REPORT</p>
+    <p><strong>Supervisor:</strong> Ms. Sonia Jamil</p>
+    <p style="margin-top:22px;"><strong>Submitted by:</strong></p>
+    <table style="width:78%;margin:10px auto 18px;text-align:left;">
+      <tr><th>Student Name</th><th>Roll No</th></tr>
+      <tr><td>Sanyha Fatima</td><td>BSCS-023R22P-1</td></tr>
+      <tr><td>Hamna Maqsood</td><td>BSCS-023R22-37</td></tr>
+    </table>
+    <p><strong>Submitted To:</strong> Ms. Sonia Jamil</p>
+    <p style="margin-top:28px;font-size:11pt;font-weight:bold;">DEPARTMENT OF COMPUTER SCIENCE,<br>UNIVERSITY OF SOUTHERN PUNJAB, MULTAN</p>
+    <p>2026</p>
+    <div class="footer-line">Alumni Management and Networking System</div>
+  </section>
+
+  <!-- 2. COPYRIGHT -->
+  <section class="page">
+    <div class="box">
+      <h1>Copyright Statement</h1>
+      <p>Copyright © 2026 by the University of Southern Punjab, Multan, and the authors: Sanyha Fatima and Hamna Maqsood.</p>
+      <p><strong>All rights reserved.</strong></p>
+      <p>This Final Year Design Project Report entitled <strong>“Alumni Management and Networking System”</strong> is submitted to the Department of Computer Science, University of Southern Punjab, Multan, in partial fulfilment of the requirements for the degree of Bachelor of Science in Computer Science. The copyright of this project report, including its written content, system design, diagrams, source-code excerpts, database design, interface designs, and related documentation, is reserved by the University of Southern Punjab, Multan, subject to the academic rights of the authors.</p>
+      <p>No part of this report may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, whether electronic, mechanical, photocopying, recording, or otherwise, without prior written permission from the University of Southern Punjab, Multan, except where permitted for academic reference, research, examination, or other lawful educational purposes.</p>
+      <p>The copyright of third-party software libraries, frameworks, images, academic articles, datasets, documentation, and other external materials cited in this report remains with their respective owners.</p>
+    </div>
+    <div class="footer-line">Alumni Management and Networking System</div>
+  </section>
+
+  <!-- 3. AUTHOR'S DECLARATION (photographed front-matter layout) -->
+  <section class="page">
+    <h1 class="decl-head">AUTHOR'S DECLARATION</h1>
+    <p class="decl-para">It is declared that we have developed the Alumni Management and Networking System. We hereby declare that this Final Year Design Project is our original work and has been completed by us under the supervision of Ms. Sonia Jamil. This is a true copy of the project report, including any required final revisions, as accepted by our supervisor. It is further declared that we have fulfilled all the requirements in line with the quality assurance guidelines of the Higher Education Commission.</p>
+    <table>
+      <tr><th style="width:12%;text-align:center;">S. No.</th><th>Student Name</th><th>Roll No.</th></tr>
+      <tr><td style="text-align:center;">1</td><td>Sanyha Fatima</td><td>BSCS-023R22P-1</td></tr>
+      <tr><td style="text-align:center;">2</td><td>Hamna Maqsood</td><td>BSCS-023R22-37</td></tr>
+    </table>
+    <table>
+      <tr><th style="width:34%;">Discipline</th><td>Computer Science</td></tr>
+      <tr><th>Area of Study</th><td>Next.js, Express, TypeScript, MySQL/MariaDB, Git</td></tr>
+      <tr><th>Proposed Project Title</th><td>Alumni Management and Networking System</td></tr>
+    </table>
+    <div class="decl-sigs">
+      <div class="col">
+        <p class="label">Signature of Students</p>
+        <p class="decl-name">Sanyha Fatima</p>
+        <p class="decl-name">Hamna Maqsood</p>
+      </div>
+      <div class="col">
+        <p class="label">Signature of Supervisor</p>
+        <p class="decl-name">Ms. Sonia Jamil</p>
+      </div>
+    </div>
+    <div class="footer-line">Alumni Management and Networking System</div>
+  </section>
+
+  <!-- 4. ACKNOWLEDGMENT -->
+  <section class="page">
+    <div class="box">
+      <h1>Acknowledgment</h1>
+      <p>All praise and thanks are due to Allah Almighty, whose guidance and blessings gave us the strength, patience and ability to complete this Final Year Design Project.</p>
+      <p>We would like to express our sincere gratitude to our supervisor, <strong>Ms. Sonia Jamil</strong>, for her continuous guidance, valuable suggestions and constant encouragement throughout the development of the Alumni Management and Networking System. Her feedback helped us to shape the project and to improve it at every stage.</p>
+      <p>We are also thankful to the Department of Computer Science, University of Southern Punjab, Multan, and to all our teachers for providing us with the knowledge, the facilities and the academic environment needed to carry out this work. We extend our thanks to the students, supervisors and administrative staff who took part in our questionnaires and interviews and helped us to understand the problems of the current alumni record-keeping process.</p>
+      <p>Finally, we are grateful to our families and friends for their prayers, patience and support, without which this work would not have been possible.</p>
+      <p class="center" style="margin-top:28px;"><strong>Sanyha Fatima<br>Hamna Maqsood</strong></p>
+    </div>
+    <div class="footer-line">Alumni Management and Networking System</div>
+  </section>
+
+  <!-- 5. APPROVAL -->
+  <section class="page">
+    <div class="box">
+      <h1>Approval / Certificate</h1>
+      <p>It is certified that the Final Year Design Project (FYDP) Report entitled:</p>
+      <p class="center"><strong>“Alumni Management and Networking System”</strong></p>
+      <p>has been completed by:</p>
+      <table>
+        <tr><th>Student Name</th><th>Roll No</th></tr>
+        <tr><td>Sanyha Fatima</td><td>BSCS-023R22P-1</td></tr>
+        <tr><td>Hamna Maqsood</td><td>BSCS-023R22-37</td></tr>
+      </table>
+      <p>under the supervision of Ms. Sonia Jamil, Department of Computer Science, University of Southern Punjab, Multan, in partial fulfilment of the requirements for the degree of Bachelor of Science in Computer Science.</p>
+      <p>The work presented in this report has been examined and found satisfactory in scope, quality, and standard for submission and evaluation.</p>
+      <p style="margin-top:18px;"><strong>Approved By</strong></p>
+      <p><strong>Ms. Sonia Jamil</strong><br>Project Supervisor<br>Department of Computer Science<br>University of Southern Punjab, Multan</p>
+      <p>Signature: <span class="sig-line"></span> &nbsp;&nbsp; Date: <span class="sig-line"></span></p>
+      <p style="margin-top:16px;"><strong>[Name to be completed by the Department]</strong><br>Dean / Head of Department<br>Department of Computer Science<br>University of Southern Punjab, Multan</p>
+      <p>Signature: <span class="sig-line"></span> &nbsp;&nbsp; Date: <span class="sig-line"></span></p>
+      <p style="margin-top:16px;"><strong>External Examiner</strong><br>[Name to be completed by the Department]</p>
+      <p>Signature: <span class="sig-line"></span> &nbsp;&nbsp; Date: <span class="sig-line"></span></p>
+    </div>
+    <div class="footer-line">Alumni Management and Networking System</div>
+  </section>
+
+  <!-- 6. ABSTRACT -->
+  <section class="page">
+    <h1>Abstract</h1>
+    <p>Alumni records at many Pakistani universities still live in spreadsheets, paper registers and informal chat groups. Identity is hard to verify, job referrals happen off-system, mentorship is informal, and Higher Education Commission (HEC) style employment reporting is unreliable. This Final Year Design Project implements the <strong>Alumni Management and Networking System</strong> for the University of Southern Punjab, Multan: a three-tier web portal with four roles (Administrator, Alumni, Student, and Accreditation Viewer).</p>
+    <p>Students and alumni register with an official university registration number. The server looks up the shared university sheet, creates a pending account, and an administrator verifies the University ID before login. Alumni maintain professional profiles (employment history, skills, privacy, mentor badge). Students search the alumni directory, apply through a Referral Hub, request mentors, and RSVP to campus events. Administrators verify users, assign roles, moderate jobs, create events, and export reports. Accreditation viewers export employment, mentorship and event participation as CSV or PDF.</p>
+    <p>The implemented stack is Next.js 15, Node.js with Express and TypeScript, and MySQL/MariaDB, with JWT and bcrypt authentication. This FYDP-II report describes the problem, related work, methodology, design, implementation, testing, results, and how to run the submitted system. The FYDP-I Software Requirements Specification used the working title “Alumni Management and Professional Networking System (AMPNS)”; this report uses the approved project title <em>Alumni Management and Networking System</em>.</p>
+    <p><strong>Keywords:</strong> alumni management, mentorship, referral hub, role-based access control, Next.js, Express, MySQL, University of Southern Punjab.</p>
+  </section>
+
+  <!-- TOC — Word-style dotted leaders, chapter / section / subsection indent -->
+  <section class="page">
+    <h1>Table of Contents</h1>
+    <div class="toc">
+      <div class="toc-row l1"><span class="toc-title">1. Introduction</span><span class="toc-dots"></span><span class="toc-page">1</span></div>
+      <div class="toc-row l2"><span class="toc-title">1.1 Background</span><span class="toc-dots"></span><span class="toc-page">1</span></div>
+      <div class="toc-row l2"><span class="toc-title">1.2 Problem Statement</span><span class="toc-dots"></span><span class="toc-page">1</span></div>
+      <div class="toc-row l2"><span class="toc-title">1.3 Objectives</span><span class="toc-dots"></span><span class="toc-page">1</span></div>
+      <div class="toc-row l2"><span class="toc-title">1.4 Scope</span><span class="toc-dots"></span><span class="toc-page">2</span></div>
+      <div class="toc-row l2"><span class="toc-title">1.5 Significance</span><span class="toc-dots"></span><span class="toc-page">2</span></div>
+      <div class="toc-row l1"><span class="toc-title">2. Literature Review</span><span class="toc-dots"></span><span class="toc-page">3</span></div>
+      <div class="toc-row l2"><span class="toc-title">2.1 Review of Related Work</span><span class="toc-dots"></span><span class="toc-page">3</span></div>
+      <div class="toc-row l2"><span class="toc-title">2.2 Gap Analysis</span><span class="toc-dots"></span><span class="toc-page">3</span></div>
+      <div class="toc-row l1"><span class="toc-title">3. Methodology</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+      <div class="toc-row l2"><span class="toc-title">3.1 Project Design</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+      <div class="toc-row l2"><span class="toc-title">3.2 Technology Stack</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+      <div class="toc-row l2"><span class="toc-title">3.3 Implementation</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+      <div class="toc-row l3"><span class="toc-title">3.3.1 Accounts and Security</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+      <div class="toc-row l3"><span class="toc-title">3.3.2 Profile, Jobs, Events and Mentorship</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
+      <div class="toc-row l3"><span class="toc-title">3.3.3 Reports and Administration</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
+      <div class="toc-row l3"><span class="toc-title">3.3.4 Challenges Encountered</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
+      <div class="toc-row l2"><span class="toc-title">3.4 Testing</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
+      <div class="toc-row l1"><span class="toc-title">4. System Design</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
+      <div class="toc-row l2"><span class="toc-title">4.1 Design Overview</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
+      <div class="toc-row l2"><span class="toc-title">4.2 Architecture</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
+      <div class="toc-row l2"><span class="toc-title">4.3 Data Design</span><span class="toc-dots"></span><span class="toc-page">7</span></div>
+      <div class="toc-row l1"><span class="toc-title">5. Results and Discussion</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
+      <div class="toc-row l2"><span class="toc-title">5.1 The Completed System</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
+      <div class="toc-row l2"><span class="toc-title">5.2 Testing Results</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
+      <div class="toc-row l2"><span class="toc-title">5.3 Discussion</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
+      <div class="toc-row l1"><span class="toc-title">6. Conclusion</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+      <div class="toc-row l2"><span class="toc-title">6.1 Summary</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+      <div class="toc-row l2"><span class="toc-title">6.2 Contributions</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+      <div class="toc-row l2"><span class="toc-title">6.3 Future Work</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+      <div class="toc-row l1"><span class="toc-title">7. References</span><span class="toc-dots"></span><span class="toc-page">11</span></div>
+      <div class="toc-row l1"><span class="toc-title">8. Appendices</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+      <div class="toc-row l2"><span class="toc-title">8.1 Traceability of SRS Functional Requirements</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+      <div class="toc-row l2"><span class="toc-title">8.2 Demo Accounts</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+      <div class="toc-row l2"><span class="toc-title">8.3 USB Contents</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+      <div class="toc-row l1"><span class="toc-title">9. Glossary</span><span class="toc-dots"></span><span class="toc-page">13</span></div>
+      <div class="toc-row l1"><span class="toc-title">10. Implementation and Deployment Plan</span><span class="toc-dots"></span><span class="toc-page">14</span></div>
+      <div class="toc-row l2"><span class="toc-title">10.1 Implementation Plan</span><span class="toc-dots"></span><span class="toc-page">14</span></div>
+      <div class="toc-row l2"><span class="toc-title">10.2 Deployment Plan</span><span class="toc-dots"></span><span class="toc-page">14</span></div>
+      <div class="toc-row l1"><span class="toc-title">11. User Guide</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.1 Introduction</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.2 System Requirements</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.3 Installation Instructions</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.4 Operating Instructions</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.5 User Interface Overview</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.6 Troubleshooting</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.7 Maintenance and Updates</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.8 Contact</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
+      <div class="toc-row l2"><span class="toc-title">11.9 Glossary of Terms</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
+    </div>
+  </section>
+
+  <section class="page">
+    <h1>List of Figures and Tables</h1>
+    <div class="lof-head">Figures</div>
+    <div class="toc">
+      <div class="toc-row l1"><span class="toc-title">Figure 1. Three-tier architecture of the Alumni Management and Networking System</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
+      <div class="toc-row l1"><span class="toc-title">Figure 2. Mentorship lifecycle (Pending → Active → Completed)</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
+      <div class="toc-row l1"><span class="toc-title">Figure 3. Registration-number lookup at sign-up</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
+    </div>
+    <div class="lof-head">Tables</div>
+    <div class="toc">
+      <div class="toc-row l1"><span class="toc-title">Table 1. Comparison of previous alumni systems with the proposed system</span><span class="toc-dots"></span><span class="toc-page">3</span></div>
+      <div class="toc-row l1"><span class="toc-title">Table 2. Implementation technology stack</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+      <div class="toc-row l1"><span class="toc-title">Table 3. Functional requirements and implementation mapping</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
+      <div class="toc-row l1"><span class="toc-title">Table 4. Core database tables</span><span class="toc-dots"></span><span class="toc-page">7</span></div>
+      <div class="toc-row l1"><span class="toc-title">Table 5. Automated SRS test cases</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
+      <div class="toc-row l1"><span class="toc-title">Table 6. Demo logins for viva</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>1. Introduction</h2>
+    <h3>1.1 Background</h3>
+    <p>The University of Southern Punjab, Multan, like many computing departments in Pakistan, still depends on scattered alumni data: Google Sheets, departmental Excel files, and WhatsApp groups. FYDP-I produced a Software Requirements Specification (IEEE 830 style) for a centralized portal. FYDP-II delivers the running system, seeded database, and this bound report.</p>
+    <p>The product is a browser-based portal. The presentation tier is Next.js (App Router). The application tier is an Express REST API written in TypeScript. The data tier is a relational database in third normal form. Role-based access control is enforced on the API and in the portal shell.</p>
+    <p>The SRS cover originally used the shortened line “Alumni Management and Professional”. This FYDP-II report uses the full approved title <strong>Alumni Management and Networking System</strong>.</p>
+    <h3>1.2 Problem Statement</h3>
+    <p>Without a verified alumni ledger:</p>
+    <ul>
+      <li>Identity is not tied to a university registration number.</li>
+      <li>Job referrals happen off-system, so departments cannot see outcomes.</li>
+      <li>Mentorship has no Pending → Active → Completed lifecycle.</li>
+      <li>Event attendance is not exportable.</li>
+      <li>Accreditation offices cannot attach consistent CSV/PDF extracts to a review pack.</li>
+      <li>Existing PHP directories are non-responsive, weakly secured, and have no Alumni–Student Bridge.</li>
+    </ul>
+    <h3>1.3 Objectives</h3>
+    <ol>
+      <li>Digitize alumni and student registration from official university records (registration-number lookup).</li>
+      <li>Enforce four-role RBAC with administrator verification of University ID.</li>
+      <li>Provide an alumni profile builder with employment history, skills, privacy and a mentor badge.</li>
+      <li>Provide a Referral Hub (post, recommend to department, apply, applicant inbox).</li>
+      <li>Provide campus events with RSVP capacity, attendance and CSV export.</li>
+      <li>Provide an Alumni–Student Bridge (directory, request, accept/decline/complete, session notes).</li>
+      <li>Provide employment, mentorship and event reports for the Accreditation Viewer.</li>
+      <li>Ship a reproducible run path (Docker or local Node + MySQL/XAMPP MariaDB) and a USB README.</li>
+    </ol>
+    <h3>1.4 Scope</h3>
+    <p><strong>In scope (v1.0):</strong> authentication, RBAC, profiles, jobs, events, mentorship, in-app notifications, CSV/PDF reports, department codes, sheet-based sign-up, forgot-password email (Resend), and LinkedIn apply URL on jobs.</p>
+    <p><strong>Out of scope (SRS 4.5 / 7.3):</strong> native mobile application, WebSocket chat, AI mentor matching, LMS synchronisation, bulk legacy CSV import, and Urdu user interface.</p>
+    <h3>1.5 Significance</h3>
+    <p>The system turns a passive directory into an institutional asset: verified identity, peer job referrals, structured mentorship, and HEC-oriented extracts. It is designed for departmental viva on a single USB plus one ring-bound printed copy.</p>
+  </section>
+
+  <section class="page">
+    <h2>2. Literature Review</h2>
+    <h3>2.1 Review of Related Work</h3>
+    <p><strong>Project A — PHP-based manual directory.</strong> Traditional alumni sites built with procedural PHP, HTML, CSS, MySQL and XAMPP acted as digital phone-books. Registration required admin approval; search was limited to name or batch; the interface was not responsive; there was no real-time interaction after first use.</p>
+    <p><strong>Project B — Centralized engagement platforms.</strong> Later systems added job posts and event RSVP using Bootstrap, jQuery, object-oriented PHP and MySQL. Page reloads remained heavy, mentorship tagging was absent, and SQL injection risk was common where queries were concatenated.</p>
+    <p><strong>Commercial products.</strong> Salesforce Nonprofit Cloud, Almabase and LinkedIn Alumni are capable but expensive, cloud-hosted, and rarely match a local Pakistani registration sheet plus HEC-style CSV/PDF packs. They are not suitable as a teaching-scale, on-premises FYDP.</p>
+    <h3>2.2 Gap Analysis</h3>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 1 — Previous projects versus the proposed system</caption>
+      <tr><th>Feature</th><th>Previous systems</th><th>This project</th></tr>
+      <tr><td>User interface</td><td>Static HTML/PHP reloads</td><td>Next.js portal with role-based shell</td></tr>
+      <tr><td>Search</td><td>Exact name/batch</td><td>Department, mentor badge, industry, year</td></tr>
+      <tr><td>Networking</td><td>View profiles only</td><td>Open-to-mentor badge and Get in Touch</td></tr>
+      <tr><td>Jobs</td><td>Admin-only list</td><td>Alumni Referral Hub with recommend</td></tr>
+      <tr><td>Security</td><td>Weak sessions, injection risk</td><td>JWT HS256, bcrypt 12, parameterized SQL</td></tr>
+      <tr><td>Alumni–Student Bridge</td><td>None</td><td>Mentorship lifecycle with sessions</td></tr>
+      <tr><td>Identity</td><td>Self-asserted email</td><td>Official sheet lookup by registration number</td></tr>
+      <tr><td>Accreditation</td><td>None</td><td>CSV/PDF employment, mentorship, events</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>3. Methodology</h2>
+    <h3>3.1 Project Design</h3>
+    <p>Development followed the SRS as the requirements baseline and an incremental build for FYDP-II: schema and seed, authentication, profiles, jobs, events, mentorship, reports, then packaging (README, USB, printed report). The architecture is standalone client–server; it does not integrate with the university LMS.</p>
+    <h3>3.2 Technology Stack</h3>
+    <p>The June SRS allowed React + Laravel/XAMPP <em>or</em> Node. Implementation uses a single TypeScript toolchain. Functional requirements are unchanged.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 2 — Technology stack (as implemented)</caption>
+      <tr><th>Layer</th><th>SRS option</th><th>Implementation</th></tr>
+      <tr><td>Presentation</td><td>React.js 18 SPA</td><td>Next.js 15 App Router, React 19</td></tr>
+      <tr><td>Application</td><td>PHP Laravel/Slim or Express</td><td>Node.js 20, Express, TypeScript, tsx</td></tr>
+      <tr><td>Database</td><td>MySQL 8</td><td>MySQL 8 / MariaDB (XAMPP or Docker)</td></tr>
+      <tr><td>Auth</td><td>JWT HS256, bcrypt</td><td>JWT cookie + Bearer, bcrypt cost 12</td></tr>
+      <tr><td>Email</td><td>SMTP / SendGrid</td><td>Resend for password reset; in-app notifications for jobs</td></tr>
+      <tr><td>Local run</td><td>XAMPP</td><td>XAMPP MariaDB, or Docker Compose, or existing MariaDB</td></tr>
+      <tr><td>Version control</td><td>Git / GitHub</td><td>GitHub repository (private)</td></tr>
+    </table>
+    <h3>3.3 Implementation</h3>
+    <h4>3.3.1 Accounts and security</h4>
+    <p>Registration accepts a registration number and password only. The API fetches the university Google Sheet CSV, matches the number, and stores name, email, department code and student/alumni role. Admin verification is required before login. Passwords are bcrypt cost 12. Sessions use JWT HS256 in an httpOnly cookie. Auth routes are rate-limited. Public register cannot create an administrator.</p>
+    <h4>3.3.2 Profile, jobs, events and mentorship</h4>
+    <p>The profile builder stores company, title, graduation year, industry, skills (many-to-many), LinkedIn URL, completeness, privacy and mentor badge. The Referral Hub lets alumni post jobs, optionally recommend to a department, and review applicants. Events support create/edit, capacity, RSVP and attendance CSV. Mentorship supports directory filters, personal statement, Pending/Active/Completed, session notes, open request board, and mailto Get in Touch.</p>
+    <h4>3.3.3 Reports and administration</h4>
+    <p>Administrators verify or suspend users, assign roles, maintain the departments catalogue (codes such as 01-CS), moderate jobs, create events and export reports. Accreditation viewers have read-only CSV/PDF for employment, mentorship and events.</p>
+    <h4>3.3.4 Challenges encountered</h4>
+    <p>Browser mixed use of <code>localhost</code> versus <code>127.0.0.1</code> caused “Failed to fetch”. Next.js now rewrites <code>/api/*</code> to Express so the browser stays same-origin. Sign-up numbers must match the sheet exactly (for example BSCS-0231A22-1).</p>
+    <h3>3.4 Testing</h3>
+    <p>Strategy: unit and API checks in <code>apps/api/src/srs-tests.ts</code> (<code>npm run test:srs</code>), Postman collection, end-to-end viva script, and responsive layout checks below 960 px. Parameterized SQL is used throughout. Load testing with JMeter is optional for v1.0.</p>
+  </section>
+
+  <section class="page">
+    <h2>4. System Design</h2>
+    <h3>4.1 Design Overview</h3>
+    <p>Four actors use one portal. Students search alumni, apply for jobs, request mentors and RSVP. Alumni manage profiles, post jobs, accept mentorship and RSVP. Administrators verify identity and operate the campus calendar and reports. Viewers export accreditation files only.</p>
+    <h3>4.2 Architecture</h3>
+    <div class="fig">Browser (Chrome / Edge)
+   → Next.js App Router   port 3000
+        → Express REST /api/*   port 4000
+             → JWT + RBAC middleware
+                  → MySQL / MariaDB   port 3306</div>
+    <p class="caption">Figure 1 — Three-tier architecture</p>
+    <div class="fig">Student opens mentor directory
+ → Filter department / year / industry
+ → Open to mentor?  --no--> request disabled
+ → Write personal statement
+ → Status Pending
+ → Alumni Accept / Decline
+ → Active → optional session notes → Completed</div>
+    <p class="caption">Figure 2 — Mentorship lifecycle</p>
+    <div class="fig">User enters registration number + password
+ → GET /api/auth/lookup  (Google Sheet CSV)
+ → Match University ID
+ → POST /api/auth/register  (pending, IsVerified = 0)
+ → Admin Verify users
+ → Login JWT cookie</div>
+    <p class="caption">Figure 3 — Sign-up from official records</p>
+    <h3>4.3 Data Design</h3>
+    <p>The schema is 3NF with foreign keys and <code>ON DELETE CASCADE</code>. Queries use <code>mysql2</code> placeholders.</p>
+    <table>
+      <caption class="caption" style="caption-side:bottom;">Table 4 — Core tables</caption>
+      <tr><th>Table</th><th>Purpose</th></tr>
+      <tr><td>Departments</td><td>Code, name, active flag (01-CS, 02-IT, 03-SE, …)</td></tr>
+      <tr><td>Users</td><td>Email, bcrypt hash, role, University ID, verified, suspended</td></tr>
+      <tr><td>Profiles</td><td>Employment, LinkedIn, mentor badge, privacy, completeness</td></tr>
+      <tr><td>Skills / Profile_Skills</td><td>Many-to-many skill cloud</td></tr>
+      <tr><td>Jobs / Job_Applications</td><td>Referral Hub listings and applicants</td></tr>
+      <tr><td>Events / Event_Participants</td><td>Calendar, RSVP, attendance</td></tr>
+      <tr><td>Mentorships / Mentorship_Requests / Mentorship_Sessions</td><td>Bridge lifecycle</td></tr>
+      <tr><td>Employment_History</td><td>Career timeline for reports</td></tr>
+      <tr><td>Notifications</td><td>In-app inbox</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>5. Results and Discussion</h2>
+    <h3>5.1 The completed system</h3>
+    <p>A seeded instance demonstrates: admin dashboard with pending-verification count; alumni directory with mentor chips; Referral Hub and student applications; mentorship board; event calendar and attendance export; viewer CSV/PDF reports. Portal: http://127.0.0.1:3000/ &nbsp; API health: http://127.0.0.1:4000/api/health</p>
+    <table>
+      <caption class="caption" style="caption-side:bottom;">Table 3 — Requirements mapped to code</caption>
+      <tr><th>ID</th><th>Requirement</th><th>Implementation</th></tr>
+      <tr><td>FR-1</td><td>Registration</td><td>Sheet lookup + pending account</td></tr>
+      <tr><td>FR-2</td><td>Login / logout</td><td>JWT cookie, bcrypt 12</td></tr>
+      <tr><td>FR-3</td><td>RBAC</td><td>admin, alumni, student, viewer</td></tr>
+      <tr><td>FR-4</td><td>Profile</td><td>Builder, skills, privacy, completeness</td></tr>
+      <tr><td>FR-5</td><td>Directory</td><td>Search/filter verified alumni</td></tr>
+      <tr><td>FR-6</td><td>Referral Hub</td><td>Post, recommend, apply, LinkedIn URL</td></tr>
+      <tr><td>FR-7</td><td>Events</td><td>Create, RSVP, capacity, attendance CSV</td></tr>
+      <tr><td>FR-8</td><td>Mentorship</td><td>Directory, lifecycle, sessions</td></tr>
+      <tr><td>FR-9</td><td>Notifications</td><td>In-app list; Resend reset mail</td></tr>
+      <tr><td>FR-10</td><td>Reports</td><td>Employment, mentorship, events — CSV/PDF</td></tr>
+    </table>
+    <h3>5.2 Testing results</h3>
+    <table>
+      <caption class="caption" style="caption-side:bottom;">Table 5 — Automated test cases (<code>npm run test:srs</code>)</caption>
+      <tr><th>ID</th><th>Check</th></tr>
+      <tr><td>TC-AUTH-01</td><td>Verified alumni login returns JWT</td></tr>
+      <tr><td>TC-AUTH-02</td><td>Wrong password → 401</td></tr>
+      <tr><td>TC-AUTH-03 / TC-RBAC-01</td><td>Student cannot list or patch admin users</td></tr>
+      <tr><td>TC-PROF-01 / 02</td><td>Profile save; privacy hide</td></tr>
+      <tr><td>TC-JOB-01 / 02</td><td>Job post; department recommend notification</td></tr>
+      <tr><td>TC-EVT-01 / 02</td><td>Event create; student RSVP</td></tr>
+      <tr><td>TC-MENT-01 / 02</td><td>Request; accept → Active</td></tr>
+      <tr><td>TC-RPT-01</td><td>Dashboard totals</td></tr>
+    </table>
+    <h3>5.3 Discussion</h3>
+    <p>Objectives in Section 1.3 are met in v1.0. The main design choice versus the June SRS is Next.js + Express instead of a Laravel/XAMPP PHP API; MySQL, JWT, bcrypt and FR-1–FR-10 are unchanged. Remaining gaps match the SRS: no native app, no live chat, no AI matching. Those are listed as future work, not defects of the submitted build.</p>
+  </section>
+
+  <section class="page">
+    <h2>6. Conclusion</h2>
+    <h3>6.1 Summary</h3>
+    <p>The Alumni Management and Networking System replaces spreadsheet alumni records with verified university identities, professional profiles, a Referral Hub, campus events and a mentorship bridge, plus accreditation extracts. FYDP-II delivers source code, schema, seed/dataset and this report.</p>
+    <h3>6.2 Contributions</h3>
+    <ul>
+      <li>Four-role RBAC portal with administrator University-ID verification.</li>
+      <li>Official Google Sheet lookup at sign-up.</li>
+      <li>Alumni–Student Bridge with a tracked mentorship lifecycle.</li>
+      <li>Referral Hub owned by alumni rather than admin-only job lists.</li>
+      <li>CSV/PDF reports for employment, mentorship and events.</li>
+      <li>Reproducible run path for viva (Docker or Node + MySQL/XAMPP).</li>
+    </ul>
+    <h3>6.3 Future Work</h3>
+    <p>Native mobile client, WebSocket messaging, AI mentor matching, LMS sync, bulk CSV import, Chart.js analytics, and English/Urdu UI, as specified in SRS 7.4.</p>
+
+    <h2>7. References</h2>
+    <ol>
+      <li>Sanyha Fatima &amp; Hamna Maqsood. (2026). <em>Software Requirements Specification: Alumni Management and Networking System</em> (FYDP-I). University of Southern Punjab, Multan.</li>
+      <li>IEEE Computer Society. (1998). <em>IEEE Recommended Practice for Software Requirements Specifications</em> (IEEE Std 830-1998).</li>
+      <li>Pressman, R. S., &amp; Maxim, B. R. (2020). <em>Software Engineering: A Practitioner’s Approach</em> (9th ed.). McGraw-Hill.</li>
+      <li>Sommerville, I. (2016). <em>Software Engineering</em> (10th ed.). Pearson.</li>
+      <li>Higher Education Commission of Pakistan. Accreditation standards for computing programmes.</li>
+      <li>Next.js documentation. https://nextjs.org/docs</li>
+      <li>Express.js documentation. https://expressjs.com</li>
+      <li>MySQL 8 / MariaDB reference manuals.</li>
+      <li>JSON Web Token (RFC 7519); jwt.io introduction.</li>
+      <li>OWASP Foundation. OWASP Top Ten.</li>
+      <li>React documentation. https://react.dev</li>
+      <li>Fowler, M. (2018). <em>Refactoring</em> (2nd ed.).</li>
+    </ol>
+  </section>
+
+  <section class="page">
+    <h2>8. Appendices</h2>
+    <h3>8.1 Traceability of SRS functional requirements</h3>
+    <p>See Table 3. Authentication, profile, job, event, mentorship and report FRs in SRS Chapter 3 map onto the FR-1–FR-10 rows and the automated TC-* cases.</p>
+    <h3>8.2 Demo accounts</h3>
+    <table>
+      <caption class="caption" style="caption-side:bottom;">Table 6 — Seeded logins (password for all: Password123!)</caption>
+      <tr><th>Role</th><th>Email</th></tr>
+      <tr><td>Admin</td><td>admin@usp.edu.pk</td></tr>
+      <tr><td>Alumni</td><td>alumni@usp.edu.pk</td></tr>
+      <tr><td>Student</td><td>student@usp.edu.pk</td></tr>
+      <tr><td>Viewer</td><td>viewer@usp.edu.pk</td></tr>
+      <tr><td>Unverified</td><td>pending@usp.edu.pk</td></tr>
+    </table>
+    <h3>8.3 USB contents (FYDP-II notice)</h3>
+    <ol>
+      <li>Printed report: one complete, ring-bound copy of this FYDP-II final report.</li>
+      <li>USB flash drive: digital report (this PDF), full source code (without node_modules / .next), database schema and dataset, README with the seven required points.</li>
+    </ol>
+    <p>Repository layout: <code>apps/web</code> (Next.js), <code>apps/api</code> (Express), <code>mysql/init.sql</code>, <code>docker-compose.yml</code>.</p>
+
+    <h2>9. Glossary</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>AMNS</td><td>Alumni Management and Networking System (this project’s title)</td></tr>
+      <tr><td>AMPNS</td><td>Working title used in the FYDP-I SRS</td></tr>
+      <tr><td>RBAC</td><td>Role-based access control</td></tr>
+      <tr><td>JWT</td><td>JSON Web Token used for sessions</td></tr>
+      <tr><td>Referral Hub</td><td>Alumni-posted jobs with optional department recommend</td></tr>
+      <tr><td>Alumni–Student Bridge</td><td>Mentorship directory and lifecycle</td></tr>
+      <tr><td>Accreditation Viewer</td><td>Read-only reporting role</td></tr>
+      <tr><td>HEC</td><td>Higher Education Commission of Pakistan</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>10. Implementation and Deployment Plan</h2>
+    <h3>10.1 Implementation plan</h3>
+    <p>Work was sequenced as: (1) 3NF schema and seed, (2) auth and sheet lookup, (3) profiles and departments, (4) jobs and notifications, (5) events, (6) mentorship, (7) reports, (8) SRS automated checks, (9) Docker and USB packaging. Additional notes: seed runs on first API boot when Users is empty; department codes are stored in MySQL and shown as 01-CS style labels.</p>
+    <h3>10.2 Deployment plan</h3>
+    <p><strong>Viva / USB:</strong> copy Source-Code, run <code>npm install</code> in <code>apps/api</code> and <code>apps/web</code>, start MariaDB (XAMPP MySQL or Docker), copy <code>.env.example</code> to <code>apps/api/.env</code>, then <code>npm run dev</code> in both apps.</p>
+    <p><strong>Docker:</strong> from Source-Code, <code>docker compose up --build</code>. Ports 3000, 4000 and 3306 must be free. If XAMPP MySQL is already running, stop it before Docker MySQL, or point the API at XAMPP’s MariaDB on 3306.</p>
+    <p><strong>Production (future):</strong> HTTPS reverse proxy, <code>secure</code> cookies, rotated JWT secret, and a private Google Sheet remaining “Anyone with the link → Viewer” or a service account.</p>
+
+    <h2>11. User Guide</h2>
+    <h3>11.1 Introduction</h3>
+    <p>This guide is for the evaluation committee and for a new operator installing the USB copy.</p>
+    <h3>11.2 System requirements</h3>
+    <p>Windows 10/11, Node.js 20 LTS, MySQL 8 or MariaDB (XAMPP is acceptable), Chrome/Edge/Firefox, 8 GB RAM recommended. Optional: Docker Desktop.</p>
+    <h3>11.3 Installation instructions</h3>
+    <ol>
+      <li>Install Node.js 20+ and start XAMPP MySQL <em>or</em> Docker.</li>
+      <li>From <code>Source-Code</code>: <code>copy .env.example apps\api\.env</code> and set <code>MYSQL_PASSWORD</code> to match XAMPP (often empty) or Docker (<code>ampns</code>).</li>
+      <li><code>cd apps\api</code> then <code>npm install</code>; <code>cd ..\web</code> then <code>npm install</code>.</li>
+    </ol>
+    <h3>11.4 Operating instructions</h3>
+    <p>Terminal 1: <code>cd apps\api</code> → <code>npm run dev</code>. Terminal 2: <code>cd apps\web</code> → <code>npm run dev</code>. Open http://127.0.0.1:3000. Sign in with a Table 6 account. Admin uses <strong>Verify users</strong> for pending registrations.</p>
+    <h3>11.5 User interface overview</h3>
+    <p>Public: home/login, register, forgot/reset password. Portal (after login): dashboard, alumni directory, jobs, events, mentors/mentorships, profile, notifications, reports (viewer/admin), admin users and departments.</p>
+    <h3>11.6 Troubleshooting</h3>
+    <ul>
+      <li>Failed to fetch: use http://127.0.0.1:3000 not a blocked localhost preview; confirm API on 4000.</li>
+      <li>No record found at register: the number must exist on the shared sheet.</li>
+      <li>Port 3306 in use: run only one of XAMPP MySQL, standalone MariaDB, or Docker MySQL.</li>
+    </ul>
+    <h3>11.7 Maintenance and updates</h3>
+    <p>Re-run <code>npm install</code> after copying the USB. Do not commit <code>.env</code>. Keep the university sheet shared for lookup.</p>
+    <h3>11.8 Contact</h3>
+    <p>Authors: Sanyha Fatima (BSCS-023R22P-1), Hamna Maqsood (BSCS-023R22-37). Supervisor: Ms. Sonia Jamil, Department of Computer Science, University of Southern Punjab, Multan.</p>
+    <h3>11.9 Glossary of terms</h3>
+    <p>See Chapter 9.</p>
+  </section>
 </body>
 </html>

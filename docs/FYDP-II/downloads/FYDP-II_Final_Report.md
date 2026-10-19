@@ -1,280 +1,267 @@
-# Alumni Management and Professional Networking System (AMPNS)
+# Alumni Management and Networking System
 
-**FYDP-II Final Report**
+**Final Year Design Project (FYDP) Report**
 
-University of Southern Punjab  
-Faculty of Computer Science & Information Technology  
-Department of Computer Science & IT
+University of Southern Punjab, Multan  
+Department of Computer Science & IT  
+BS Computer Science
 
-**Submitted by**  
-Sanyha Fatima  
-Humna
+**Supervisor:** Ms. Sonia Jamil
 
-**Submission deadline:** 19 October 2026
+**Submitted by**
+
+| Student Name | Roll No |
+|---|---|
+| Sanyha Fatima | BSCS-023R22P-1 |
+| Hamna Maqsood | BSCS-023R22-37 |
+
+**Submitted To:** Ms. Sonia Jamil  
+**Year:** 2026
+
+The FYDP-I SRS cover used the shortened line “Alumni Management and Professional”. This report uses the approved title **Alumni Management and Networking System**. Printable PDF: `FYDP-II_Final_Report.pdf`.
 
 ---
 
-## Declaration
+## Copyright Statement
 
-We declare that this FYDP-II report and the accompanying software are our original work, completed under departmental supervision. Material taken from other sources is acknowledged. The system submitted on the USB matches this report.
+Copyright © 2026 by the University of Southern Punjab, Multan, and the authors: Sanyha Fatima and Hamna Maqsood.
 
-**Group members:** Sanyha Fatima, Humna  
-**Date:** October 2026
+**All rights reserved.**
+
+This Final Year Design Project Report entitled **“Alumni Management and Networking System”** is submitted to the Department of Computer Science, University of Southern Punjab, Multan, in partial fulfilment of the requirements for the degree of Bachelor of Science in Computer Science. The copyright of this project report, including its written content, system design, diagrams, source-code excerpts, database design, interface designs, and related documentation, is reserved by the University of Southern Punjab, Multan, subject to the academic rights of the authors.
+
+No part of this report may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, whether electronic, mechanical, photocopying, recording, or otherwise, without prior written permission from the University of Southern Punjab, Multan, except where permitted for academic reference, research, examination, or other lawful educational purposes.
+
+The copyright of third-party software libraries, frameworks, images, academic articles, datasets, documentation, and other external materials cited in this report remains with their respective owners.
+
+---
+
+## Author Declaration
+
+We hereby declare that the Final Year Design Project (FYDP) Report entitled **“Alumni Management and Networking System”** is our original work completed under the supervision of Ms. Sonia Jamil, Department of Computer Science, University of Southern Punjab, Multan, in partial fulfilment of the requirements for the degree of Bachelor of Science in Computer Science.
+
+We further declare that this report has not been submitted, in whole or in part, to any other institution for the award of any degree, diploma, or certificate. All sources of information, ideas, research work, software libraries, images, and materials used in this report have been properly acknowledged and referenced.
+
+We understand and accept responsibility for the originality, accuracy, and academic integrity of the work presented in this report.
+
+**Name:** Sanyha Fatima · **Roll No:** BSCS-023R22P-1 · **Date:** 19th October, 2026  
+
+**Name:** Hamna Maqsood · **Roll No:** BSCS-023R22-37 · **Date:** 19th October, 2026
+
+---
+
+## Acknowledgment
+
+All praise and thanks are due to Allah Almighty, whose guidance and blessings gave us the strength, patience and ability to complete this Final Year Design Project.
+
+We would like to express our sincere gratitude to our supervisor, **Ms. Sonia Jamil**, for her continuous guidance, valuable suggestions and constant encouragement throughout the development of the Alumni Management and Networking System. Her feedback helped us to shape the project and to improve it at every stage.
+
+We are also thankful to the Department of Computer Science, University of Southern Punjab, Multan, and to all our teachers for providing us with the knowledge, the facilities and the academic environment needed to carry out this work. We extend our thanks to the students, supervisors and administrative staff who took part in our questionnaires and interviews and helped us to understand the problems of the current alumni record-keeping process.
+
+Finally, we are grateful to our families and friends for their prayers, patience and support, without which this work would not have been possible.
+
+Sanyha Fatima  
+Hamna Maqsood
+
+---
+
+## Approval / Certificate
+
+It is certified that the Final Year Design Project (FYDP) Report entitled **“Alumni Management and Networking System”** has been completed by Sanyha Fatima (BSCS-023R22P-1) and Hamna Maqsood (BSCS-023R22-37) under the supervision of Ms. Sonia Jamil, Department of Computer Science, University of Southern Punjab, Multan, in partial fulfilment of the requirements for the degree of Bachelor of Science in Computer Science.
+
+The work presented in this report has been examined and found satisfactory in scope, quality, and standard for submission and evaluation.
+
+**Approved By:** Ms. Sonia Jamil, Project Supervisor — signature and date lines on the printed PDF.
+
+Dean / Head of Department and External Examiner blocks are left for the department.
 
 ---
 
 ## Abstract
 
-Alumni records at many Pakistani universities still live in spreadsheets and informal chat groups. That makes identity hard to verify, mentorship informal, and HEC-style employment reporting unreliable. This project implements the **Alumni Management and Professional Networking System (AMPNS)**: a three-tier web portal with four roles (Admin, Alumni, Student, Accreditation Viewer).
+Alumni records at many Pakistani universities still live in spreadsheets, paper registers and informal chat groups. Identity is hard to verify, job referrals happen off-system, mentorship is informal, and HEC-style employment reporting is unreliable. This project implements the **Alumni Management and Networking System** for the University of Southern Punjab, Multan: a three-tier web portal with four roles (Administrator, Alumni, Student, Accreditation Viewer).
 
-Students and alumni register with a university registration number. The server looks up the official Google Sheet, creates a pending account, and an administrator verifies the University ID before login. Alumni maintain professional profiles (employment history, skills, privacy, mentor badge). Students search the alumni directory, apply through a Referral Hub, request mentors, and RSVP to campus events. Administrators verify users, assign roles, moderate jobs, create events, and export reports. Accreditation viewers export employment, mentorship, and event participation as CSV or PDF.
+Students and alumni register with an official university registration number. The server looks up the shared university sheet, creates a pending account, and an administrator verifies the University ID before login. Alumni maintain professional profiles. Students search the directory, apply through a Referral Hub, request mentors, and RSVP to events. Administrators verify users and export reports. Accreditation viewers export employment, mentorship and event files as CSV or PDF.
 
-The implementation stack is Next.js 15, Node.js + Express + TypeScript, and MySQL/MariaDB, with JWT and bcrypt authentication. This report describes the problem, requirements, design, implementation, testing, and how to run the submitted system.
+The implemented stack is Next.js 15, Node.js with Express and TypeScript, and MySQL/MariaDB, with JWT and bcrypt authentication.
 
----
-
-## Acknowledgements
-
-We thank the Department of Computer Science & IT, University of Southern Punjab, our FYDP supervisor, and the evaluation committee. Demo data and the shared university sheet are used only for academic demonstration.
+**Keywords:** alumni management, mentorship, referral hub, RBAC, Next.js, Express, MySQL.
 
 ---
 
 ## Table of contents
 
-1. Introduction  
-2. Problem statement and objectives  
-3. Scope and limitations  
-4. Literature and related systems  
-5. Requirements summary  
-6. System design  
-7. Implementation  
-8. Testing  
-9. Results and demonstration  
-10. Conclusion and future work  
-11. References  
-Appendix A — Demo logins  
-Appendix B — USB contents  
+(Dotted leaders and right-aligned page numbers are in the printed PDF.)
+
+1. Introduction ........................................................ 1  
+&nbsp;&nbsp;1.1 Background ..................................................... 1  
+&nbsp;&nbsp;1.2 Problem Statement .............................................. 1  
+&nbsp;&nbsp;1.3 Objectives ..................................................... 1  
+&nbsp;&nbsp;1.4 Scope .......................................................... 2  
+&nbsp;&nbsp;1.5 Significance ................................................... 2  
+2. Literature Review ................................................... 3  
+3. Methodology ......................................................... 4  
+4. System Design ....................................................... 6  
+5. Results and Discussion .............................................. 8  
+6. Conclusion ......................................................... 10  
+7. References ......................................................... 11  
+8. Appendices ......................................................... 12  
+9. Glossary ........................................................... 13  
+10. Implementation and Deployment Plan ................................ 14  
+11. User Guide ........................................................ 15  
 
 ---
 
 ## 1. Introduction
 
-AMPNS is the FYDP-II implementation of the Alumni Management and Professional Networking System specified in FYDP-I (SRS). FYDP-I defined the problem, actors, and functional requirements FR-1 to FR-10. FYDP-II delivers a running system, a seeded database, academic diagrams, and this report.
+### 1.1 Background
 
-The product is a browser-based portal. The presentation tier is Next.js. The application tier is a REST API. The data tier is a relational database in third normal form. Role-based access control (RBAC) is enforced on both the API (`requireAuth`) and the portal shell.
+The University of Southern Punjab still depends on scattered alumni data. FYDP-I specified a centralized portal. FYDP-II delivers the running system, seeded database, and this report. Presentation is Next.js; the API is Express in TypeScript; data is a 3NF MySQL/MariaDB schema with RBAC.
 
----
+### 1.2 Problem statement
 
-## 2. Problem statement and objectives
+Without a verified alumni ledger: identity is not tied to a registration number; job referrals are off-system; mentorship has no lifecycle; event attendance is not exportable; accreditation extracts are inconsistent; legacy PHP directories are weakly secured and have no Alumni–Student Bridge.
 
-### 2.1 Problem
+### 1.3 Objectives
 
-Without a verified alumni ledger:
+1. Register users from official records (registration-number lookup).  
+2. Four-role RBAC with administrator verification.  
+3. Alumni profile builder (employment, skills, privacy, mentor badge).  
+4. Referral Hub (post, recommend, apply, inbox).  
+5. Campus events with RSVP, capacity, attendance CSV.  
+6. Alumni–Student Bridge (directory, request, accept/decline/complete, sessions).  
+7. Employment, mentorship and event reports for the Accreditation Viewer.  
+8. Reproducible run path (Docker or Node + MySQL/XAMPP) and USB README.
 
-- Identity is not tied to a university registration number.
-- Job referrals happen off-system, so departments cannot see outcomes.
-- Mentorship has no Pending → Active → Completed lifecycle.
-- Event attendance is not exportable.
-- Accreditation offices cannot attach consistent CSV/PDF extracts to a review pack.
+### 1.4 Scope
 
-### 2.2 Objectives
+**In scope:** FR-1 to FR-10 as implemented. **Out of scope:** native mobile app, WebSocket chat, AI matching, LMS sync, bulk CSV import, Urdu UI.
 
-1. Register users from official university records (registration-number lookup).
-2. Enforce four-role RBAC with administrator verification.
-3. Provide an alumni profile builder with employment history, skills, and privacy.
-4. Provide a Referral Hub (post, recommend to department, apply, inbox).
-5. Provide campus events with RSVP capacity, attendance, and CSV export.
-6. Provide an Alumni–Student Bridge (directory, request, accept/decline/complete, sessions).
-7. Provide employment, mentorship, and event reports for the Accreditation Viewer.
-8. Ship a reproducible run path (Docker or local Node + MySQL) and a USB README.
+### 1.5 Significance
+
+The system turns a passive directory into verified identity, peer referrals, structured mentorship, and HEC-oriented extracts, packaged for viva on one USB plus one ring-bound copy.
 
 ---
 
-## 3. Scope and limitations
+## 2. Literature Review
 
-**In scope (v1.0):** FR-1 to FR-10 as implemented: auth, RBAC, profiles, jobs, events, mentorship, notifications, reports, department codes, sheet-based sign-up, forgot-password email, LinkedIn apply URL on jobs.
+### 2.1 Review of related work
 
-**Out of scope (SRS 4.5 / 7.3):** native mobile app, WebSocket chat, AI mentor matching, LMS sync, bulk legacy CSV import, Urdu UI.
+PHP phone-book directories and later jQuery/PHP engagement sites lack mentorship tagging, strong JWT security, sheet-based identity, and accreditation PDF/CSV. Commercial tools (Salesforce, Almabase, LinkedIn Alumni) do not match a local USP registration sheet.
 
----
+### 2.2 Gap analysis
 
-## 4. Literature and related systems
-
-University alumni products (Salesforce Nonprofit, Almabase, LinkedIn Alumni) are commercial and rarely match a local registration sheet plus HEC-style extracts. AMPNS is a teaching-scale, on-premises system: verified `.edu` / sheet identity, mentorship state machine, and three accreditation reports. It is not an LMS and does not replace the student information system.
+This project adds a Next.js portal, department/mentor filters, Open-to-mentor badge, alumni-owned Referral Hub, JWT + bcrypt + parameterized SQL, mentorship lifecycle, official sheet lookup, and viewer reports.
 
 ---
 
-## 5. Requirements summary
+## 3. Methodology
 
-| ID | Requirement | Implementation |
+### 3.1 Project design
+
+Incremental FYDP-II build from the SRS: schema, auth, profiles, jobs, events, mentorship, reports, packaging.
+
+### 3.2 Technology stack
+
+| Layer | SRS option | Implementation |
 |---|---|---|
-| FR-1 | Registration | `GET /api/auth/lookup`, `POST /api/auth/register` from Google Sheet |
-| FR-2 | Login / logout | JWT cookie + Bearer, bcrypt 12 |
-| FR-3 | RBAC | Admin, Alumni, Student, Viewer; admin is API superuser |
-| FR-4 | Profile | Multi-step builder, completeness, employment, skills, privacy |
-| FR-5 | Alumni directory | Search/filter verified alumni |
-| FR-6 | Referral Hub | Post, recommend, apply, inbox, LinkedIn URL |
-| FR-7 | Events | Create/edit, RSVP, capacity, attendance CSV |
-| FR-8 | Mentorship | Directory, request board, lifecycle, sessions |
-| FR-9 | Notifications | In-app list; Resend for password reset |
-| FR-10 | Reports | Employment, mentorship, events — CSV/PDF |
+| Presentation | React SPA | Next.js 15, React 19 |
+| Application | Laravel or Express | Node.js + Express + TypeScript |
+| Database | MySQL 8 | MySQL 8 / MariaDB (XAMPP or Docker) |
+| Auth | JWT, bcrypt | JWT cookie, bcrypt 12 |
+| Email | SMTP | Resend reset; in-app job notifications |
 
-Non-functional: parameterized SQL, HTTPS-ready cookies (`secure` false on localhost), rate limits on auth routes, responsive layout below 960 px.
+### 3.3 Implementation
 
----
+Sign-up looks up the Google Sheet by registration number. Admin verifies University ID. Profiles, Referral Hub, events, mentorship, departments (01-CS style), and CSV/PDF reports are implemented. Mixed `localhost` / `127.0.0.1` fetch errors are avoided by Next.js rewriting `/api/*` to Express.
 
-## 6. System design
+### 3.4 Testing
 
-### 6.1 Architecture
-
-Three-tier client–server:
-
-```
-Browser → Next.js (port 3000) → Express /api/* (port 4000) → MySQL/MariaDB (3306)
-```
-
-Next.js proxies `/api/*` to Express in development so the browser stays same-origin (avoids “Failed to fetch” when using `127.0.0.1`).
-
-### 6.2 Actors and use cases
-
-- **Student:** register, search alumni, apply for jobs, request mentor, RSVP, notifications.
-- **Alumni:** profile, post jobs, applications inbox, accept mentorship, RSVP, Get in Touch (mailto).
-- **Admin:** verify/suspend, assign roles, moderate jobs, mentorship oversight, create events, reports, departments.
-- **Viewer:** read-only reports and event attendance.
-
-### 6.3 Mentorship lifecycle
-
-Student opens directory → filters → Open to mentor → personal statement → **Pending** → alumni Accept / Decline → **Active** → optional session notes → **Completed**. Students can also post an open request; alumni use **Get in Touch** (`mailto:`).
-
-### 6.4 Data model (logical)
-
-Core entities: `Users`, `Departments`, `Profiles`, `Skills`, `Jobs`, `Job_Applications`, `Events`, `Event_Participants`, `Mentorships`, `Mentorship_Requests`, `Mentorship_Sessions`, `Employment_History`, `Notifications`.
-
-Foreign keys use `ON DELETE CASCADE`. Queries use `mysql2` placeholders (`?`).
-
-### 6.5 Department codes
-
-Departments are stored as short codes and shown with a numeric prefix, for example `01-CS` (Computer Science), `02-IT`, `03-SE`. Sign-up maps Google Sheet Program ID 1/2/3 to CS/IT/SE. Dropdowns use the same catalog.
-
-### 6.6 Security
-
-- Passwords: bcrypt cost 12.  
-- Sessions: JWT HS256, httpOnly cookie, SameSite Lax.  
-- Unverified non-admin users receive 403.  
-- Admin cannot be created from the public register form. Role assignment is admin-only (`alumni` / `student` / `viewer`).  
-- Auth and lookup routes are rate-limited.
+`npm run test:srs` covers TC-AUTH, TC-PROF, TC-JOB, TC-EVT, TC-MENT, TC-RPT. Postman collection and a viva demo script are in `docs/`.
 
 ---
 
-## 7. Implementation
+## 4. System Design
 
-### 7.1 Repository layout
+### 4.1 Design overview
 
-```
-apps/web          Next.js portal
-apps/api          Express API, seed, SRS tests
-mysql/init.sql    Schema
-docs/             Academic notes and this FYDP-II pack
-docker-compose.yml
-```
+Four actors share one portal. Students apply and request mentors; alumni post jobs and mentor; admins verify identity; viewers export reports.
 
-### 7.2 Presentation
+### 4.2 Architecture
 
-`apps/web` uses the App Router. Portal routes sit under `app/(portal)/` with a shared `Shell` (sidebar by role). Auth state is a React context reading `/api/auth/me`.
+Browser → Next.js (3000) → Express `/api/*` (4000) → MySQL/MariaDB (3306).
 
-### 7.3 Application
+Mentorship: directory → filter → personal statement → Pending → Accept/Decline → Active → sessions → Completed.
 
-`apps/api/src/index.ts` mounts routers: auth, admin, profiles, jobs, mentorships, events, notifications, reports, dashboard. `ensureSchema()` applies `mysql/init.sql` on boot. `seedAll()` fills demo data when `Users` is empty.
+Sign-up: registration number → sheet lookup → pending user → admin verify → JWT login.
 
-### 7.4 Sign-up from the university sheet
+### 4.3 Data design
 
-The user enters only a registration number and a password. The API fetches the shared sheet (CSV), matches the number (case-insensitive, exact), and writes name, email, department code, and student/alumni role from Status. Unknown numbers return *No record found*. Example sheet IDs: `BSCS-0231A22-1`, `BSCS-0231A22-2`, `BSEng-0231A22-3`.
-
-### 7.5 Stack amendment versus FYDP-I SRS
-
-The June SRS allowed React + Laravel/XAMPP **or** Node. Implementation uses Next.js + Express + Docker/MySQL. Functional requirements are unchanged. SMTP for job recommend is replaced by in-app notifications; password reset uses Resend.
+Core tables: Departments, Users, Profiles, Skills, Profile_Skills, Jobs, Job_Applications, Events, Event_Participants, Mentorships, Mentorship_Requests, Mentorship_Sessions, Employment_History, Notifications. Foreign keys use ON DELETE CASCADE. Queries use `mysql2` placeholders.
 
 ---
 
-## 8. Testing
+## 5. Results and Discussion
 
-Automated SRS IDs live in `apps/api/src/srs-tests.ts` (`npm run test:srs`):
+Seeded demo: admin pending count, alumni directory, Referral Hub, mentorship board, events, viewer reports.
 
-| ID | Check |
-|---|---|
-| TC-AUTH-01 | Verified alumni login returns JWT |
-| TC-AUTH-02 | Wrong password → 401 |
-| TC-AUTH-03 | Student cannot list admin users |
-| TC-AUTH-04 / TC-RBAC-01 | Admin users API; student cannot PATCH role |
-| TC-PROF-01 / 02 | Profile save; privacy hide |
-| TC-JOB-01 / 02 | Job post; department recommend notification |
-| TC-EVT-01 / 02 | Event create; student RSVP |
-| TC-MENT-01 / 02 | Mentorship request; accept → Active |
-| TC-RPT-01 | Dashboard totals |
+Portal: http://127.0.0.1:3000/  
+API: http://127.0.0.1:4000/api/health  
 
-Manual viva path is documented in `docs/DEMO_SCRIPT.md` (register → admin verify → alumni job → student apply/mentor → reports).
+Demo password: `Password123!`  
+admin@usp.edu.pk · alumni@usp.edu.pk · student@usp.edu.pk · viewer@usp.edu.pk · pending@usp.edu.pk
+
+Objectives in 1.3 are met in v1.0. Stack change versus June SRS is Next.js + Express; FR-1–FR-10 are unchanged.
 
 ---
 
-## 9. Results and demonstration
+## 6. Conclusion
 
-A seeded instance demonstrates:
+### 6.1 Summary
 
-- Admin dashboard with pending-verification count.  
-- Alumni directory of verified alumni with mentor chips.  
-- Referral Hub listings and student applications.  
-- Mentorship board with Get in Touch.  
-- Event calendar and attendance export.  
-- Viewer CSV/PDF reports.
+The system replaces spreadsheet alumni records with verified identities, profiles, referrals, events, mentorship and accreditation extracts.
 
-Demo password for all seeded accounts: `Password123!`.
+### 6.2 Contributions
 
-Portal: `http://127.0.0.1:3000/`  
-API: `http://127.0.0.1:4000/api/health`
+Sheet-based sign-up, four-role RBAC, Alumni–Student Bridge, alumni Referral Hub, CSV/PDF reports, USB/Docker run path.
+
+### 6.3 Future work
+
+Native app, WebSocket chat, AI matching, LMS sync, bulk import, analytics dashboard, Urdu UI (SRS 7.4).
 
 ---
 
-## 10. Conclusion and future work
+## 7. References
 
-AMPNS delivers a complete v1.0 Alumni–Student Bridge with verified identity, RBAC, and accreditation extracts. Future work (SRS 7.4): native mobile client, real-time messaging, AI mentor matching, LMS sync, and Urdu UI.
-
----
-
-## 11. References
-
-1. AMPNS Software Requirements Specification (FYDP-I), University of Southern Punjab, 2026.  
-2. Higher Education Commission of Pakistan, computing programme review guidance (employment outcomes and student support).  
-3. Next.js documentation, https://nextjs.org/docs  
-4. Express.js documentation, https://expressjs.com  
-5. MySQL 8 reference manual, https://dev.mysql.com/doc/  
-6. JSON Web Token (RFC 7519).  
-7. `docs/SRS_STACK_AMENDMENT.md`, `docs/DIAGRAMS.md`, `docs/TEST_REPORT.md`, `docs/HEC_ACCREDITATION.md` (this repository).
+1. Sanyha Fatima & Hamna Maqsood. (2026). Software Requirements Specification: Alumni Management and Networking System (FYDP-I). University of Southern Punjab, Multan.  
+2. IEEE Std 830-1998.  
+3. Pressman & Maxim (2020). Software Engineering: A Practitioner’s Approach.  
+4. Sommerville (2016). Software Engineering.  
+5. HEC Pakistan computing accreditation standards.  
+6. Next.js, Express, MySQL/MariaDB, RFC 7519, OWASP Top Ten, React documentation.
 
 ---
 
-## Appendix A — Demo logins
+## 8. Appendices
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@usp.edu.pk | Password123! |
-| Alumni | alumni@usp.edu.pk | Password123! |
-| Student | student@usp.edu.pk | Password123! |
-| Viewer | viewer@usp.edu.pk | Password123! |
-| Pending | pending@usp.edu.pk | Password123! |
+USB: printed ring-bound report; digital PDF; source without node_modules/.next; schema and dataset; 7-point README.
 
 ---
 
-## Appendix B — USB contents (FYDP-II notice)
+## 9. Glossary
 
-Each group must submit:
+**AMNS** — Alumni Management and Networking System (this title). **AMPNS** — working title in the FYDP-I SRS. **RBAC**, **JWT**, **Referral Hub**, **Alumni–Student Bridge**, **Accreditation Viewer**, **HEC** — as used in the body.
 
-1. **Printed report:** one complete, ring-bound copy of this FYDP-II final report.  
-2. **USB flash drive:**
-   - Digital copy of this final report  
-   - Full source code (repository without `node_modules` / `.next`)  
-   - Database schema (`ampns-schema.sql`) and dataset notes  
-   - README with title, tools, requirements, install, dependencies, database, and run steps  
+---
 
-See `docs/FYDP-II/README.md` and `docs/FYDP-II/USB_ASSEMBLY_GUIDE.md`.
+## 10. Implementation and Deployment Plan
 
-**Supervisor note:** Students who have not submitted FYDP-I SRS, Project Allocation Form, and Progress Report Form are not eligible for FYDP-II submission (departmental notification, deadline 19 October 2026).
+Install Node 20, start XAMPP MySQL or Docker, copy `.env.example` to `apps/api/.env`, `npm install` in api and web, `npm run dev` both. Or `docker compose up --build`. Only one process may bind port 3306.
+
+---
+
+## 11. User Guide
+
+Open http://127.0.0.1:3000. Register with a sheet registration number, then wait for admin verify — or use a seeded account. If fetch fails, prefer 127.0.0.1. If “No record found”, the number is not on the shared sheet.
+
+**Contact:** Sanyha Fatima (BSCS-023R22P-1), Hamna Maqsood (BSCS-023R22-37). Supervisor: Ms. Sonia Jamil.
