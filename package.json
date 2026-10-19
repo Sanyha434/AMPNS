@@ -1,0 +1,11 @@
+{
+  "name": "ampns",
+  "private": true,
+  "description": "Alumni Management System (AMS) — University of Southern Punjab FYP",
+  "scripts": {
+    "dev:api": "npm run dev --prefix apps/api",
+    "dev:web": "npm run dev --prefix apps/web",
+    "seed": "npm run seed --prefix apps/api",
+    "test:srs": "npm run test:srs --prefix apps/api"
+  }
+}

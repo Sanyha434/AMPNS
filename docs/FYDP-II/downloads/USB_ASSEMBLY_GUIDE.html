@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>USB Assembly Guide</title>
+  <style>
+  :root { --ink:#201E1F; --muted:#5c5856; --line:#e6ddd4; --paper:#fffdf8; --accent:#FF4000; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); background: var(--paper); margin: 0; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 36px 28px 64px; }
+  .toolbar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 28px; display: flex; gap: 12px; align-items: center; }
+  .toolbar a, .toolbar button { background: var(--accent); color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; }
+  h1 { font-size: 1.8rem; margin: 0 0 8px; }
+  h2 { margin-top: 1.6em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { margin-top: 1.2em; }
+  p, li { line-height: 1.55; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 0.95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f7efe6; }
+  pre { background: #201E1F; color: #FEEFDD; padding: 12px 14px; overflow: auto; border-radius: 8px; font-size: 0.85rem; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  p code { background: #f3eee6; padding: 1px 5px; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+  .meta { color: var(--muted); margin-bottom: 24px; }
+  @media print {
+    .toolbar { display: none; }
+    body { background: #fff; }
+    .wrap { padding: 0; max-width: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <a href="./index.html">All downloads</a>
+  </div>
+  <div class="wrap">
+    <p class="meta">AMPNS · University of Southern Punjab · FYDP-II · October 2026</p>
+    <h1>How to fill the FYDP-II USB (deadline 19 October 2026)</h1>
+<p>Do this on a PC the day you submit. Use an empty flash drive labelled <strong>AMPNS / Sanyha Fatima &amp; Humna</strong>.</p>
+<h2>Folder layout on the USB</h2>
+<pre><code>AMPNS-FYDP-II/
+  README.md
+  01-Final-Report/
+    FYDP-II_Final_Report.md
+    FYDP-II_Final_Report.pdf          ← after you export/print
+  02-Source-Code/
+    (copy of D:\USP — see exclusions below)
+  03-Database/
+    ampns-schema.sql
+    DATABASE_NOTES.md
+  04-Academic-Notes/                  ← optional
+    DEMO_SCRIPT.md
+    TEST_REPORT.md
+    DIAGRAMS.md
+    HEC_ACCREDITATION.md</code></pre>
+<h2>Copy checklist</h2>
+<ol>
+<li>Copy <code>docs/FYDP-II/README.md</code> → USB <code>README.md</code> (root of the drive or of <code>AMPNS-FYDP-II</code>).</li>
+<li>Copy <code>docs/FYDP-II/FYDP-II_Final_Report.md</code> → <code>01-Final-Report/</code>.</li>
+<li>Open that report in <strong>Microsoft Word</strong> (File → Open) or paste into Word. Set title page, page numbers, and 1.15 line spacing. <strong>Print one ring-bound copy</strong> for the supervisor. Export <strong>PDF</strong> onto the USB as well.</li>
+<li>Copy <code>docs/FYDP-II/ampns-schema.sql</code> and <code>DATABASE_NOTES.md</code> → <code>03-Database/</code>.</li>
+<li>Copy the project source into <code>02-Source-Code/</code>:</li>
+</ol>
+<p>   <strong>Include:</strong> <code>apps/api/src</code>, <code>apps/web/app</code>, <code>apps/web/components</code>, <code>apps/web/lib</code>, <code>mysql</code>, <code>docs</code>, <code>docker-compose.yml</code>, <code>package</code> json files, <code>.env.example</code>, <code>README.md</code></p>
+<p>   <strong>Exclude:</strong> <code>node_modules</code>, <code>apps/web/.next</code>, <code>.git</code> (optional to include), any <code>.env</code> that contains a real Resend API key (use <code>.env.example</code> instead)</p>
+<ol>
+<li>Optional: copy <code>docs/DEMO_SCRIPT.md</code>, <code>docs/TEST_REPORT.md</code>, <code>docs/DIAGRAMS.md</code>, <code>docs/HEC_ACCREDITATION.md</code> into <code>04-Academic-Notes/</code>.</li>
+</ol>
+<ol>
+<li>Plug the USB into another PC and confirm <code>README.md</code> opens and the report PDF opens.</li>
+</ol>
+<h2>Printed item (not the USB)</h2>
+<ul>
+<li>One complete <strong>ring-bound</strong> FYDP-II final report per group.</li>
+<li>Submit to your supervisor by <strong>19 October 2026</strong>.</li>
+<li>You must already have submitted FYDP-I <strong>SRS</strong>, <strong>Project Allocation Form</strong>, and <strong>Progress Report Form</strong>, or you are not eligible.</li>
+</ul>
+<h2>If Word asks for a PDF</h2>
+<p>In Word: File → Save As → PDF. Name it <code>FYDP-II_Final_Report.pdf</code>.</p>
+  </div>
+</body>
+</html>

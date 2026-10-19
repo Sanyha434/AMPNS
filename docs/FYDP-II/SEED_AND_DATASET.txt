@@ -1,0 +1,23 @@
+AMPNS dataset notes
+===================
+
+1. Relational database
+   Database name: ampns
+   Schema: ampns-schema.sql  (same as Source-Code/mysql/init.sql)
+   Live dump: ampns-live-dump.sql  (present only if mysqldump succeeded on the build machine)
+
+2. Application seed (source of demo rows)
+   File: Source-Code/apps/api/src/seed.ts
+   Runs automatically on first API boot when Users is empty and SEED_ON_BOOT=true.
+   Creates: 5 demo accounts, ~100 alumni, ~50 students, 20 jobs, 20 events.
+
+3. University registration dataset
+   File: university-records.csv
+   Source: Google Sheet id 1tFIe8NCm7osu-5IAsP5rerHNe-Ms3y9eFb87_WT9wcc
+   Used at /register to look up name, department, and registration number.
+   The live sheet must stay shared as Anyone with the link → Viewer.
+
+4. How to load
+   mysql -u root -p < ampns-schema.sql
+   or, if dump exists:
+   mysql -u root -p < ampns-live-dump.sql

@@ -1,0 +1,39 @@
+{
+  "info": { "name": "AMS API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{base}}/api/health" }
+    },
+    {
+      "name": "Login alumni",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"alumni@usp.edu.pk\",\"password\":\"Password123!\"}" },
+        "url": "{{base}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Me",
+      "request": { "method": "GET", "url": "{{base}}/api/auth/me" }
+    },
+    {
+      "name": "Mentor directory",
+      "request": { "method": "GET", "url": "{{base}}/api/mentorships/directory" }
+    },
+    {
+      "name": "Jobs",
+      "request": { "method": "GET", "url": "{{base}}/api/jobs" }
+    },
+    {
+      "name": "Events",
+      "request": { "method": "GET", "url": "{{base}}/api/events" }
+    },
+    {
+      "name": "Employment report",
+      "request": { "method": "GET", "url": "{{base}}/api/reports/employment" }
+    }
+  ],
+  "variable": [{ "key": "base", "value": "http://localhost:4000" }]
+}

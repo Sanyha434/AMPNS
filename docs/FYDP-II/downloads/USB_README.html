@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>USB README</title>
+  <style>
+  :root { --ink:#201E1F; --muted:#5c5856; --line:#e6ddd4; --paper:#fffdf8; --accent:#FF4000; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); background: var(--paper); margin: 0; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 36px 28px 64px; }
+  .toolbar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 28px; display: flex; gap: 12px; align-items: center; }
+  .toolbar a, .toolbar button { background: var(--accent); color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: pointer; }
+  h1 { font-size: 1.8rem; margin: 0 0 8px; }
+  h2 { margin-top: 1.6em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { margin-top: 1.2em; }
+  p, li { line-height: 1.55; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 0.95rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f7efe6; }
+  pre { background: #201E1F; color: #FEEFDD; padding: 12px 14px; overflow: auto; border-radius: 8px; font-size: 0.85rem; }
+  code { font-family: Consolas, "Courier New", monospace; }
+  p code { background: #f3eee6; padding: 1px 5px; border-radius: 4px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+  .meta { color: var(--muted); margin-bottom: 24px; }
+  @media print {
+    .toolbar { display: none; }
+    body { background: #fff; }
+    .wrap { padding: 0; max-width: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <a href="./index.html">All downloads</a>
+  </div>
+  <div class="wrap">
+    <p class="meta">AMPNS · University of Southern Punjab · FYDP-II · October 2026</p>
+    <h1>Alumni Management and Professional Networking System (AMPNS)</h1>
+<p>University of Southern Punjab · Department of Computer Science &amp; IT  </p>
+<p>FYDP-II Final Submission · October 2026  </p>
+<p><strong>Group:</strong> Sanyha Fatima &amp; Humna</p>
+<p>This README is the USB guide required for FYDP-II. It covers project identity, tools, system requirements, install steps, dependencies, database setup, and how to run the project.</p>
+<hr />
+<h2>1. Project title and brief description</h2>
+<p><strong>Title:</strong> Alumni Management and Professional Networking System (AMPNS)</p>
+<p>AMPNS is a role-based web portal that replaces spreadsheet alumni records with verified university identities, professional profiles, a peer Referral Hub, campus events with RSVP, and an Alumni–Student Bridge (mentorship lifecycle). An Accreditation Viewer can export employment, mentorship, and event reports as CSV or PDF for HEC-style programme review.</p>
+<p>Four roles: <strong>Admin</strong>, <strong>Alumni</strong>, <strong>Student</strong>, <strong>Accreditation Viewer</strong>. Registration is looked up from the official university Google Sheet by registration number. An administrator verifies the University ID before the account can sign in.</p>
+<hr />
+<h2>2. Tools, technologies, and software used</h2>
+<table>
+<tr><th>Layer</th><th>Technology</th></tr>
+<tr><td>Presentation</td><td>Next.js 15 (App Router), React 19, TypeScript</td></tr>
+<tr><td>Application</td><td>Node.js 20+, Express, TypeScript (<code>tsx</code>)</td></tr>
+<tr><td>Database</td><td>MySQL 8 / MariaDB 10+ (schema in <code>mysql/init.sql</code>)</td></tr>
+<tr><td>Auth</td><td>JWT (HS256), httpOnly cookie + Bearer fallback, bcrypt cost 12</td></tr>
+<tr><td>Email</td><td>Resend (forgot-password)</td></tr>
+<tr><td>University records</td><td>Google Sheets CSV lookup (registration number)</td></tr>
+<tr><td>Reports</td><td>CSV + PDF (PDFKit)</td></tr>
+<tr><td>Runtime (viva)</td><td>Docker Compose <strong>or</strong> local Node + MySQL/MariaDB</td></tr>
+<tr><td>Editor / VCS</td><td>Visual Studio Code / Cursor, Git</td></tr>
+</table>
+<hr />
+<h2>3. System requirements and prerequisites</h2>
+<p><strong>Hardware:</strong> 8 GB RAM recommended; ~2 GB free disk for Node modules and the database.</p>
+<p><strong>Software (local run without Docker):</strong></p>
+<ul>
+<li>Windows 10/11, macOS, or Linux</li>
+<li><a href="https://nodejs.org/">Node.js 20 LTS</a> or newer (<code>node -v</code>, <code>npm -v</code>)</li>
+<li>MySQL 8 <strong>or</strong> MariaDB 10.11+ listening on port <code>3306</code></li>
+<li>A modern browser (Chrome, Edge, or Firefox)</li>
+<li>Optional: <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> for one-command demo</li>
+</ul>
+<p><strong>Software (Docker run):</strong> Docker Desktop only. Ports <code>3000</code>, <code>4000</code>, and <code>3306</code> must be free.</p>
+<hr />
+<h2>4. Step-by-step installation and configuration</h2>
+<h3>Option A — Docker (preferred for viva)</h3>
+<ol>
+<li>Install Docker Desktop and start it.</li>
+<li>Copy this repository onto the machine (or use the USB <code>02-Source-Code</code> folder).</li>
+<li>In a terminal at the project root (<code>D:\USP</code> or the USB copy):</li>
+</ol>
+<pre><code>docker compose up --build</code></pre>
+<ol>
+<li>Wait until the <code>api</code> service prints <code>AMPNS API listening on 4000</code>.</li>
+<li>Open <strong>http://localhost:3000</strong>.</li>
+</ol>
+<h3>Option B — Local Node + MySQL/MariaDB (this development machine)</h3>
+<ol>
+<li>Install Node.js 20+ and MySQL 8 or MariaDB.</li>
+<li>Start the database server. Create a root login (empty password <strong>or</strong> password <code>ampns</code> — match <code>.env</code>).</li>
+<li>Copy environment files:</li>
+</ol>
+<pre><code>copy .env.example apps\api\.env</code></pre>
+<p>On this project the API already has <code>apps/api/.env</code>. Typical local values:</p>
+<pre><code>MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=
+MYSQL_DATABASE=ampns
+API_PORT=4000
+WEB_ORIGIN=http://localhost:3000
+GOOGLE_SHEET_ID=1tFIe8NCm7osu-5IAsP5rerHNe-Ms3y9eFb87_WT9wcc</code></pre>
+<ol>
+<li>Install dependencies (see section 5).</li>
+<li>Start API then web (see section 7).</li>
+</ol>
+<hr />
+<h2>5. Required dependencies and how to install them</h2>
+<p>From the <strong>project root</strong>, install both apps:</p>
+<pre><code>cd apps\api
+npm install
+
+cd ..\web
+npm install</code></pre>
+<p>Do <strong>not</strong> commit or copy <code>node_modules</code> or <code>apps/web/.next</code> onto the USB. Re-run <code>npm install</code> on the evaluation machine.</p>
+<p>Main API packages: <code>express</code>, <code>mysql2</code>, <code>jsonwebtoken</code>, <code>bcryptjs</code>, <code>cors</code>, <code>cookie-parser</code>, <code>express-rate-limit</code>, <code>pdfkit</code>, <code>resend</code>, <code>tsx</code>, <code>typescript</code>.</p>
+<p>Main web packages: <code>next</code>, <code>react</code>, <code>react-dom</code>, <code>typescript</code>.</p>
+<hr />
+<h2>6. Database setup and configuration</h2>
+<ol>
+<li>Schema file: <code>mysql/init.sql</code> (also copied to <code>docs/FYDP-II/ampns-schema.sql</code>).</li>
+<li>Database name: <strong><code>ampns</code></strong>.</li>
+<li>The API runs <code>ensureSchema()</code> on boot: it applies <code>mysql/init.sql</code> and light migrations, then seeds data if <code>Users</code> is empty (<code>SEED_ON_BOOT=true</code>).</li>
+<li>Seeded demo accounts (password for all: <strong><code>Password123!</code></strong>):</li>
+</ol>
+<table>
+<tr><th>Role</th><th>Email</th></tr>
+<tr><td>Admin</td><td><code>admin@usp.edu.pk</code></td></tr>
+<tr><td>Alumni</td><td><code>alumni@usp.edu.pk</code></td></tr>
+<tr><td>Student</td><td><code>student@usp.edu.pk</code></td></tr>
+<tr><td>Viewer</td><td><code>viewer@usp.edu.pk</code></td></tr>
+<tr><td>Unverified</td><td><code>pending@usp.edu.pk</code></td></tr>
+</table>
+<ol>
+<li>First boot also seeds about 100 alumni, 50 students, 20 jobs, and 20 events.</li>
+<li>Manual import (optional, if you do not want the API to create the schema):</li>
+</ol>
+<pre><code>mysql -u root -e &quot;SOURCE mysql/init.sql&quot;</code></pre>
+<ol>
+<li>University registration numbers for <strong>new</strong> sign-up come from the shared Google Sheet (not from MySQL). The sheet must be <strong>Anyone with the link → Viewer</strong>.</li>
+</ol>
+<hr />
+<h2>7. Step-by-step instructions for running the project</h2>
+<p><strong>After dependencies are installed and MySQL/MariaDB is running:</strong></p>
+<pre><code>cd apps\api
+npm run dev</code></pre>
+<p>In a <strong>second</strong> terminal:</p>
+<pre><code>cd apps\web
+npm run dev</code></pre>
+<ul>
+<li>Website: <strong>http://127.0.0.1:3000/</strong> (prefer <code>127.0.0.1</code> over <code>localhost</code> if the browser blocks the chat link)</li>
+<li>API health: <strong>http://127.0.0.1:4000/api/health</strong></li>
+<li>Register: <strong>http://127.0.0.1:3000/register</strong></li>
+<li>Admin dashboard (after login): <strong>http://127.0.0.1:3000/dashboard</strong></li>
+</ul>
+<p>Sign in with a demo account from the table above. Admin verifies pending users under <strong>Verify users</strong>.</p>
+<p><strong>SRS automated checks</strong> (API must be running and seeded):</p>
+<pre><code>cd apps\api
+npm run test:srs</code></pre>
+<p><strong>Stop:</strong> close both terminals (Ctrl+C). For Docker: <code>docker compose down</code>.</p>
+<hr />
+<h2>USB folder layout (copy these onto the flash drive)</h2>
+<pre><code>AMPNS-FYDP-II/
+  README.md                          ← this file
+  01-Final-Report/
+    FYDP-II_Final_Report.md
+  02-Source-Code/                    ← full repo except node_modules and .next
+  03-Database/
+    ampns-schema.sql
+    DATABASE_NOTES.md
+  04-Academic-Notes/                 ← optional extras (demo script, tests, diagrams)</code></pre>
+<p>Printed deliverable (not on the USB): <strong>one ring-bound</strong> copy of the FYDP-II final report per group, submitted to the supervisor by <strong>19 October 2026</strong>.</p>
+  </div>
+</body>
+</html>
