@@ -1,0 +1,868 @@
+  <section class="chapter-block">
+    <h2 class="chapter" style="page-break-before:auto;">1. Introduction</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter introduces the Alumni Management and Networking System as a departmental portal for the University of Southern Punjab, Multan. It states the background, the operational problem, the objectives carried forward from the FYDP-I Software Requirements Specification, the scope and constraints of version 1.0, and why the work matters to students, alumni and accreditation staff. Only those parts of the specification that define the problem and the boundary of the product are used here. The specification itself is not reprinted.</p>
+    <h3>1.1 Background</h3>
+    <p>Universities treat alumni as a long-term academic asset: they employ graduates, host internships, mentor current students, and provide the employment evidence that accreditation panels request. In practice, many computing departments in Pakistan still keep that asset in Google Sheets, departmental Excel files, paper registers and WhatsApp groups. Records go stale when a graduate changes employer. Identity is self-asserted. Mentorship is arranged in private chats. Job introductions never become a departmental statistic. When an HEC-style graduate survey is due, staff rebuild the same spreadsheet under time pressure.</p>
+    <p>The University of Southern Punjab, Multan, is in that situation. The Department of Computer Science &amp; IT can name many successful graduates, yet it cannot query a single verified ledger of who they are, where they work, whether they will mentor, or which campus events they attended. FYDP-I therefore produced a Software Requirements Specification in the style of IEEE Std 830-1998 for a centralized alumni portal. FYDP-II delivers the running system, the seeded MySQL/MariaDB database, automated acceptance checks, and this bound report.</p>
+    <p>The product is a browser-based portal. The presentation tier is Next.js 15 with the App Router, served at <code>http://127.0.0.1:3000</code>. The application tier is an Express REST API written in TypeScript, served at <code>http://127.0.0.1:4000</code>. The data tier is a relational schema in third normal form on MySQL 8 or MariaDB. Role-based access control is enforced on every protected route and in the portal shell. Registration numbers are matched against the official university sheet before an account is created; an administrator must then verify the University ID before the user may sign in.</p>
+    <p>The FYDP-I SRS cover originally used the shortened working line “Alumni Management and Professional”. This FYDP-II report uses the full approved title <strong>Alumni Management and Networking System</strong>. The source folders still use the AMPNS prefix in places (database name <code>ampns</code>, some package labels); that is a historical artefact of FYDP-I and does not change the submitted title.</p>
+    <p>Software engineering practice for a student information system of this kind follows the classical life cycle described by Pressman and Maxim and by Sommerville: elicit requirements, specify them, design the architecture, implement in increments, test against the specification, and package a reproducible deployment. FYDP-I covered elicitation and specification. FYDP-II covers design through packaging. The submitted USB contains source code without <code>node_modules</code>, the schema, seed behaviour, a README that satisfies the departmental seven-point guide, and this report as PDF.</p>
+    <p>HEC-oriented graduate employment surveys are the institutional reason the project exists alongside the student-facing directory. A computing programme that cannot attach a list of verified graduates, their employers, mentorship activity and event attendance is forced to reconstruct that list from memory. The portal does not replace HEC policy; it produces the files that a department can attach when asked. That is why an Accreditation Viewer role exists as a first-class actor rather than as a side export hidden on the administrator menu.</p>
+
+    <h3>1.2 Problem Statement</h3>
+    <p>The problem is not the absence of alumni names. The problem is the absence of a <em>verified, operational</em> alumni ledger that students, alumni, administrators and accreditation staff can use without leaving the institution’s own system. Informal interviews with departmental staff and a review of current practice identified six concrete failures.</p>
+    <p><strong>Unverified identity.</strong> Anyone who knows a graduate’s email can, in a typical spreadsheet process, be recorded as that graduate. There is no check against the official registration number issued by the university. Duplicate rows and misspelt names accumulate. The portal must bind every alumni and student account to a University ID that exists on the shared institutional sheet.</p>
+    <p><strong>Off-system job referrals.</strong> Alumni already recommend USP students to employers. Those recommendations travel by WhatsApp or LinkedIn. The department cannot count how many referrals were opened, who applied, or which departments were targeted. A Referral Hub owned by alumni, with optional recommend-to-department notifications and an applicant inbox, is required if the university is to treat referrals as an institutional process rather than a private favour.</p>
+    <p><strong>Informal mentorship.</strong> Students ask seniors for CV reviews and interview practice. There is no Pending → Active → Completed lifecycle, no personal statement at request time, no session notes, and no way for an accreditation viewer to export mentorship activity. The Alumni–Student Bridge must make mentorship visible without forcing a public social network.</p>
+    <p><strong>Events without attendance extracts.</strong> Reunion talks, mock interviews and career seminars are announced in groups. Capacity is not enforced. RSVP lists live in yet another sheet. Attendance cannot be attached to a review pack as CSV.</p>
+    <p><strong>Weak accreditation extracts.</strong> Programme review asks for graduate employment, mentorship participation and event engagement. Staff currently copy cells by hand. The Accreditation Viewer role needs read-only CSV and PDF exports filtered by department and graduation year.</p>
+    <p><strong>Insecure legacy directories.</strong> Earlier student-built PHP “phone-book” sites typically stored sessions in the clear, concatenated SQL, were not responsive below laptop width, and offered no Alumni–Student Bridge. They cannot be the production path for FYDP-II.</p>
+    <p>Without a verified ledger, USP cannot answer simple operational questions: how many verified Computer Science alumni work in software in Lahore; which of them are open to mentor; how many students applied to a given referral; which events filled their capacity. Those questions define the problem that this project solves.</p>
+
+    <h3>1.3 Objectives</h3>
+    <p>The project objectives map directly onto the functional requirements specified in FYDP-I and implemented in FYDP-II:</p>
+    <ol>
+      <li>Digitize alumni and student registration from official university records by looking up the registration number on the shared sheet, creating a pending account, and refusing public creation of an administrator.</li>
+      <li>Enforce four-role RBAC (Administrator, Alumni, Student, Accreditation Viewer) with administrator verification of University ID and the ability to suspend an account or change a non-admin role.</li>
+      <li>Provide an alumni profile builder with employment history, skills, LinkedIn URL, privacy flags, completeness scoring and an “open to mentor” badge.</li>
+      <li>Provide a searchable alumni directory of verified, non-suspended alumni, filtered by department, industry, graduation year and mentor badge.</li>
+      <li>Provide a Referral Hub in which alumni post jobs (title, company, description, LinkedIn job URL required), optionally recommend the listing to a department, and review applications; students apply with a cover note.</li>
+      <li>Provide campus events with create/edit, capacity, RSVP, and attendance CSV export.</li>
+      <li>Provide an Alumni–Student Bridge: mentor directory, request with personal statement, accept/decline, session notes, completion, and an optional open request board.</li>
+      <li>Provide employment, mentorship and event reports as CSV and PDF for Administrator and Accreditation Viewer, including a dashboard of live totals.</li>
+      <li>Ship a reproducible run path (Docker Compose, or local Node.js 20 + MySQL/MariaDB/XAMPP) with a USB README covering identity, tools, requirements, install, dependencies, database and how to run.</li>
+    </ol>
+
+    <h3>1.4 Scope</h3>
+    <p><strong>In scope (v1.0).</strong> Authentication and session management; sheet-based sign-up; forgot-password email via Resend; four-role RBAC; profile builder; alumni directory; Referral Hub with LinkedIn apply URL; campus events with RSVP and attendance; mentorship lifecycle and session notes; in-app notifications; department catalogue with codes such as 01-CS; CSV/PDF reports; dashboard statistics; automated SRS checks in <code>apps/api/src/srs-tests.ts</code>; Docker Compose and local Node run paths.</p>
+    <p><strong>Out of scope (SRS 4.5 / 7.3).</strong> A native mobile application; WebSocket or live chat; artificial-intelligence mentor matching; synchronisation with a learning-management system; bulk import of a legacy CSV alumni dump; and a Urdu user interface. Those items are listed as future work, not as defects of the submitted build.</p>
+    <p><strong>Assumptions.</strong> The university sheet remains shared as “Anyone with the link → Viewer” for lookup. MariaDB or MySQL listens on port 3306. Ports 3000 and 4000 are free on the demonstration machine. Evaluators use Chrome, Edge or Firefox. The seeded password <code>Password123!</code> is acceptable inside the viva environment.</p>
+    <p><strong>Constraints.</strong> The system is a standalone client–server application; it does not integrate with the university LMS or with a central SSO. Development used TypeScript end-to-end rather than the Laravel option allowed in the June SRS. Functional requirements are unchanged. Hosting for viva is local (127.0.0.1), not a public cloud.</p>
+
+    <h3>1.5 Significance</h3>
+    <p>For the department, the system turns a passive list of names into an operational service: verified identity, peer job referrals, structured mentorship, and HEC-oriented extracts that can be attached to a programme review pack. For students, it provides a directory of people who actually graduated from USP, not a generic social graph, and a formal way to request a mentor or apply to a referral. For alumni, it provides a profile they control, including privacy flags that hide contact details from non-batch viewers, and a job-posting form that does not require an administrator to type the vacancy.</p>
+    <p>For the authors, the project is a complete three-tier exercise: requirements from FYDP-I, a 3NF schema, REST resources with JWT and bcrypt, a Next.js portal with a role-based shell, automated tests mapped to SRS identifiers, and packaging for a single USB plus one ring-bound printed copy. That combination is the educational value of FYDP-II, beyond the domain of alumni data.</p>
+    <p>The significance is therefore both institutional and academic. Institutionally, USP CS &amp; IT gains a viva-ready prototype that can be operated from XAMPP MariaDB or Docker without purchasing Salesforce or Almabase. Academically, the work demonstrates incremental delivery from an IEEE 830-style specification, defensive API design (parameterized SQL, rate limits, httpOnly cookies), and evidence-based testing rather than screenshots alone.</p>
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">2. Literature Review</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter reviews the systems against which the project was judged in the FYDP-I specification: earlier PHP alumni directories, a second generation of job-and-event sites, and commercial alumni platforms. It then records the gap that FYDP-II was required to close. The comparison is limited to behaviour that changes the design of this portal. It does not survey the wider social-network literature.</p>
+    <h3>2.1 Review of Related Work</h3>
+    <h4>2.1.1 Alumni directories and institutional portals</h4>
+    <p>Early campus “alumni sites” built for undergraduate projects typically used procedural PHP, HTML, CSS, MySQL and XAMPP. They behaved as digital phone-books: a visitor registered, an administrator approved the row, and search was limited to name or batch year. The interface was a set of full-page reloads. After the first login there was little reason to return, because the site did not create work (jobs, events, mentorship) for either alumni or students. Those systems established the baseline that a directory must exist, but they did not treat alumni data as a workflow.</p>
+    <p>A second generation added Bootstrap themes, jQuery, object-oriented PHP and simple job or event tables. Page weight remained high. Mentorship was usually a Boolean “willing to help” flag without a request lifecycle. Where SQL was concatenated from form fields, injection risk was common. Session handling was a PHP <code>$_SESSION</code> cookie without a signed token and without bcrypt cost parameters documented in the report.</p>
+    <p>Commercial products occupy the other end of the scale. Salesforce Nonprofit Cloud, Almabase and LinkedIn Alumni can run sophisticated campaigns, paid mentoring programmes and CRM analytics. They are cloud-hosted, priced for advancement offices, and rarely ingest a local Pakistani registration sheet or emit the CSV/PDF pack that a computing programme needs for HEC-style review. They are not a teaching-scale, on-premises FYDP. The present project therefore sits between the PHP phone-book and the commercial CRM: it is a departmental system with verified identity, four roles, and exportable evidence.</p>
+    <p>Requirements practice for such a system is well covered by IEEE Std 830-1998, which the FYDP-I SRS followed, and by the requirements and architectural chapters of Pressman and Maxim and of Sommerville. Those sources justify writing testable functional requirements (FR-1 to FR-10), separating presentation from business logic, and tracing tests back to the specification — the approach taken in Chapter 3 and Appendix 8.1.</p>
+
+    <h4>2.1.2 Mentorship and career networks</h4>
+    <p>Public career networks (LinkedIn in particular) already connect USP graduates. They do not, however, prove that a profile belongs to a USP registration number, they do not give the department an export of mentorship activity, and they do not let a student RSVP to a campus event inside the same system that stores the alumni profile. Mentorship in those networks is a message thread. Mentorship in this project is a row with status Pending, Active, Declined or Completed, optional session notes, and a report column for the Accreditation Viewer.</p>
+    <p>Job boards attached to university sites are often administrator-typed vacancy lists. The Referral Hub inverts that model: the alumnus who knows the vacancy posts it, must supply a LinkedIn job URL, and may tick “recommend to department” so that students in that department receive an in-app notification. Applications carry a cover note and a status (applied, reviewing, referred, rejected). That is closer to how referrals actually happen, while remaining auditable.</p>
+    <p>Campus events in prior student systems were frequently a single “upcoming events” page without capacity. This project stores capacity, RSVP state (going or cancelled), and an attendance CSV. Combined with employment history on the profile, the department can attach three evidence files to a review: who works where, who mentored, who attended.</p>
+
+    <h4>2.1.3 Security and identity in campus systems</h4>
+    <p>Campus portals that store graduate data are attractive targets for credential stuffing and for casual browsing of contact numbers. The OWASP Top Ten remains the practical checklist: injection, broken authentication, sensitive data exposure, and broken access control. This implementation uses parameterized queries through <code>mysql2</code> placeholders, bcrypt with cost 12, JWT HS256 as specified in RFC 7519, an httpOnly cookie with SameSite=Lax, and Express rate limiters on login, register, lookup, forgot-password and the general API. Public registration cannot insert <code>role = admin</code>. Non-admin tokens with <code>isVerified = false</code> are rejected with 403 on protected routes.</p>
+    <p>Identity is the other half of security. Self-asserted email is not enough for an alumni ledger. The chosen control is lookup of the official Google Sheet by registration number. The sheet returns name, email, department and a student/alumni flag. The API stores those values; the user only chooses a password. An administrator then verifies the University ID. That two-step process (sheet match, then human verify) is the project’s answer to fake alumni accounts, and it is a gap that PHP directories and LinkedIn both leave open for a local campus.</p>
+    <p>React and Next.js documentation describe the presentation patterns used in the portal (App Router, client components for forms, rewrite of <code>/api/*</code> to a back-end origin). Express documentation describes the middleware pipeline. MySQL 8 and MariaDB manuals describe InnoDB foreign keys and <code>ON DELETE CASCADE</code>, which the schema uses throughout. Fowler’s refactoring guidance informed the extraction of department canonicalisation and LinkedIn URL validation into shared libraries rather than duplicating string rules in every route.</p>
+
+    <h3>2.2 Gap Analysis</h3>
+    <p>Table 1 summarises the gap between previous alumni systems (PHP directories and commercial CRMs) and the system submitted here. The distinguishing features are not visual novelty; they are verified identity, an alumni-owned Referral Hub, a mentorship lifecycle, and accreditation extracts that a computing department can generate without a vendor contract.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 1 — Previous projects versus the proposed system</caption>
+      <tr><th>Feature</th><th>Previous systems</th><th>This project</th></tr>
+      <tr><td>User interface</td><td>Static HTML/PHP reloads or heavy SaaS CRM</td><td>Next.js 15 portal with a role-based shell</td></tr>
+      <tr><td>Search</td><td>Exact name or batch</td><td>Department, mentor badge, industry, graduation year</td></tr>
+      <tr><td>Networking</td><td>View profiles only, or LinkedIn off-campus</td><td>Open-to-mentor badge, Get in Touch, request workflow</td></tr>
+      <tr><td>Jobs</td><td>Admin-only vacancy list</td><td>Alumni Referral Hub with recommend-to-department</td></tr>
+      <tr><td>Security</td><td>Weak sessions, concatenated SQL</td><td>JWT HS256, bcrypt cost 12, parameterized SQL, rate limits</td></tr>
+      <tr><td>Alumni–Student Bridge</td><td>None or a Boolean flag</td><td>Pending / Active / Declined / Completed plus sessions</td></tr>
+      <tr><td>Identity</td><td>Self-asserted email</td><td>Official sheet lookup by registration number, then admin verify</td></tr>
+      <tr><td>Accreditation</td><td>None, or paid CRM export</td><td>CSV/PDF employment, mentorship, events for Viewer and Admin</td></tr>
+      <tr><td>Deployment for viva</td><td>Often undocumented XAMPP copies</td><td>Docker Compose or Node + MySQL/XAMPP, USB README</td></tr>
+    </table>
+    <p>The literature therefore supports a three-tier departmental system rather than another PHP directory or a commercial CRM. The remainder of this report describes how that system was designed, implemented and tested.</p>
+    <p>Two further observations follow from Table 1. First, identity is the requirement that commercial networks fail locally and that PHP directories never attempted: a USP registration number is not a LinkedIn profile. Second, evidence is the requirement that social networks fail institutionally: a programme review cannot attach a WhatsApp thread. The present system is designed around those two observations. Features such as skill clouds and department bar charts are supporting detail; they are not the gap.</p>
+  
+<h3>2.3 What the earlier systems contributed</h3>
+    <p>Table 1 places the earlier systems beside this one. The notes below record the design decision each shape forced, so the comparison is not only a row of labels.</p>
+    <p>The first shape was a procedural PHP directory on XAMPP. A visitor registered, an administrator approved the row, and search was name or batch. After that approval there was no job, no event and no mentorship, so there was no reason to return. FYDP-II keeps the approval idea and drops the rest of that shape. Approval becomes sheet lookup plus Verify users. The reason to return is the Referral Hub, the calendar and the mentorship status, which are rows a second visit can change.</p>
+    <p>The second shape added jobs and RSVP on top of PHP, Bootstrap and jQuery. It was closer to a working portal and still had no mentorship lifecycle, a weak session, and SQL built by concatenating form fields. FYDP-II keeps jobs and RSVP. It replaces the session with a signed token, replaces concatenated SQL with placeholders, and adds the mentorship table the second shape did not have. It does not keep jQuery page loads or a PHP API. Section 3.2 is that choice.</p>
+    <p>Commercial alumni suites were the third comparison, not because the department should buy one, but because they show the other failure. They can run campaigns and they do not know a USP registration number, and they do not emit the small CSV pack a computing programme attaches to a review. The viewer role is the part of this project that answers that failure. It is intentionally narrower than a CRM.</p>
+    <p>The specification also listed constraints that bound those decisions: one academic year, a network for live use, and a short time in which a new user must understand the screen. Version 1.0 respects the first by leaving matching, chat and a mobile client unbuilt. It respects the second by failing closed when the sheet cannot be read. It respects the third by using one shell, labelled forms and the four demonstration accounts on the home page, rather than a separate training site.</p>
+
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">3. Methodology</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter explains how the specification was turned into a running system. It records the incremental order of work, the technology chosen from the options the specification allowed, how each module was implemented, and how the result was tested. Functional requirements were not rewritten. Where the specification permitted either a PHP API or a Node.js API, this chapter states the choice that was built and why.</p>
+    <h3>3.1 Project Design</h3>
+    <p>Development treated the FYDP-I SRS as the requirements baseline and used an incremental build for FYDP-II. Each increment produced a runnable slice of the portal rather than a throw-away prototype. The sequence was: (1) InnoDB schema and first-boot seed, (2) authentication, sheet lookup and verification, (3) profiles and the department catalogue, (4) Referral Hub and notifications, (5) events, (6) mentorship, (7) reports and dashboard, (8) automated SRS checks, (9) Docker, README and this report. That order follows the dependency graph of the data model: users must exist before profiles, jobs and mentorships can reference them.</p>
+    <p>The process is closest to the incremental model in Pressman and Maxim: the architecture was fixed early (browser → Next.js → Express → MySQL), while features were added behind the same RBAC middleware. It is not a research experiment with a training/test split; it is an information system whose success criteria are the FR and TC identifiers in the SRS. Where the June SRS allowed “React + Laravel/XAMPP or Node”, the team selected a single TypeScript toolchain so that entities, validation and department codes would not be duplicated in PHP and JavaScript. Functional requirements were not renegotiated.</p>
+    <p>The architecture is standalone client–server. The portal does not integrate with the university LMS. Google Sheets is used only as a read-only identity source at registration, not as the system of record after an account exists. MySQL/MariaDB is the system of record. This separation keeps viva demonstration independent of campus SSO, while still preventing anonymous self-enrolment.</p>
+    <p>Quality was planned rather than left to the last week. Parameterized SQL was a coding rule, not a later audit finding. Rate limiters were added when auth routes were written. Completeness on a profile is computed from filled fields so that the dashboard can show a percentage rather than a vague “please update”. Seed data is deterministic enough for screenshots: 103 verified alumni, 53 students, 22 open referrals and three active mentorships appear on the administrator dashboard used in Chapter 5.</p>
+    <p>Supervisor reviews were treated as increment gates. After authentication worked, the team demonstrated pending verification before writing jobs. After jobs worked, mentorship was added rather than starting a second schema. That ordering avoided a common FYDP failure mode in which screens exist but foreign keys do not. It also meant that the viva USB is a single schema, not a sequence of incompatible dumps.</p>
+    <p>Risk items were written down while coding, not only in this chapter. Sheet downtime is mitigated by seed accounts for demonstration and by a 502 on register rather than a crash. Port 3306 clashes are mitigated by the README. Mixed localhost use is mitigated by the Next.js rewrite. Empty report tables are mitigated by an explicit Generate action. None of those is glamorous; all of them are why an examiner can start the system without the original laptop.</p>
+
+    <h3>3.2 Technology Stack</h3>
+    <p>Table 2 records the stack as implemented. Next.js 15 hosts the App Router application on port 3000 and rewrites <code>/api/:path*</code> to <code>http://127.0.0.1:4000/api/:path*</code>, so the browser never has to choose between two origins and so mixed use of <code>localhost</code> versus <code>127.0.0.1</code> does not trigger CORS failures during login. Express on port 4000 owns business rules. MariaDB (XAMPP) or MySQL 8 (Docker) on port 3306 owns persistence.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 2 — Technology stack (as implemented)</caption>
+      <tr><th>Layer</th><th>SRS option</th><th>Implementation</th></tr>
+      <tr><td>Presentation</td><td>React.js 18 SPA</td><td>Next.js 15 App Router, React 19, TypeScript, port 3000</td></tr>
+      <tr><td>Application</td><td>PHP Laravel/Slim or Express</td><td>Node.js 20, Express, TypeScript, tsx, port 4000</td></tr>
+      <tr><td>Database</td><td>MySQL 8</td><td>MySQL 8 / MariaDB (XAMPP or Docker), port 3306, database <code>ampns</code></td></tr>
+      <tr><td>Auth</td><td>JWT HS256, bcrypt</td><td>JWT cookie + Bearer fallback, bcrypt cost 12, 7-day expiry</td></tr>
+      <tr><td>Email</td><td>SMTP / SendGrid</td><td>Resend for password reset; in-app notifications for jobs and verification</td></tr>
+      <tr><td>Reports</td><td>CSV</td><td>CSV download and PDF via PDFKit</td></tr>
+      <tr><td>Local run</td><td>XAMPP</td><td>XAMPP MariaDB, or Docker Compose, or an existing MariaDB</td></tr>
+      <tr><td>Version control</td><td>Git / GitHub</td><td>Git repository on the development machine and USB copy</td></tr>
+    </table>
+    <p>TypeScript is used in both apps so that <code>Role</code> (<code>admin | alumni | student | viewer</code>) and department codes cannot drift. The API uses <code>mysql2</code> for connection pooling, <code>cookie-parser</code>, <code>cors</code> with a localhost/LAN origin allow-list, <code>express-rate-limit</code>, and <code>pdfkit</code>. The web app uses a small <code>api()</code> helper that sends JSON, includes credentials, and stores a Bearer token as a fallback when the httpOnly cookie is not visible to client code.</p>
+
+    <h3>3.3 Implementation</h3>
+    <h4>3.3.1 Accounts and security</h4>
+    <p>Registration accepts a registration number and a password of at least eight characters. The handler calls <code>lookupByRegistrationNumber</code>, which fetches the university Google Sheet as CSV and matches the number exactly (for example <code>BSCS-0231A22-1</code>). On a match, the API inserts a Users row with the sheet’s name, email, department and role, bcrypt hash at cost 12, and <code>IsVerified = 0</code>. A Profiles row is created in the same transaction of work. Duplicate email or duplicate University ID returns 409. Missing sheet records return 404. Sheet fetch failures return 502 with a generic message so that stack traces never reach the browser.</p>
+    <p>Login verifies bcrypt, rejects suspended accounts, rejects unverified non-admin accounts, and signs a JWT (HS256, seven days) containing userId, email, role, fullName, isVerified and department. The token is set as an httpOnly cookie named <code>token</code> and is also returned in JSON for the web helper. Logout clears the cookie. Forgot-password issues a SHA-256-hashed one-hour token and sends mail through Resend; the response body is generic whether or not the email exists, to avoid account enumeration. Auth routes are limited to 20 attempts per 15 minutes; forgot-password is limited to 5 per hour; lookup is separately limited.</p>
+    <p><code>requireAuth(roles?)</code> reads the cookie or a Bearer header, verifies the JWT, blocks unverified non-admins, and treats administrator as a superuser who inherits every role check. Students calling <code>PATCH /api/admin/users/:id/role</code> receive 403, which is automated test TC-RBAC-01.</p>
+
+    <h4>3.3.2 Admin dashboard and user verification</h4>
+    <p>The administrator dashboard (<code>/dashboard</code>) consumes <code>GET /api/dashboard</code>. Totals include pending verifications, verified alumni, students, open referrals, active mentorships and upcoming events. A bar list shows alumni counts by department code (01-CS, 02-IT, 03-SE, 04-EE, 05-BA, 06-ENG, 07-MATH). On the seeded database used for Chapter 5, those totals are 0 pending, 103 alumni, 53 students, 22 open referrals and 3 active mentorships.</p>
+    <p>Verify users (<code>/admin/users</code>) lists accounts with tabs for pending, verified, suspended and all. The administrator may verify (sets <code>IsVerified = 1</code>, ensures a Profiles row, sends an in-app notification), suspend, or patch the role to alumni, student or viewer. Administrator rows cannot have their role changed through this form. If the pending tab is empty during a demonstration, the verified tab still shows the working queue — that is the path used for the Chapter 5 screenshot.</p>
+    <p>Departments (<code>/admin/departments</code>) maintain code and name. Numeric prefixes are formatted as <code>01-CS</code> so that reports and the dashboard remain stable even if display labels change. The catalogue is cached for thirty seconds in the API to avoid a join on every directory request.</p>
+
+    <h4>3.3.3 Alumni directory and profile builder</h4>
+    <p>The alumni directory lists verified, non-suspended alumni with search and filters. Opening a card shows company, title, industry, skills, bio and, unless <code>HideContact</code> is set, contact channels. <code>HideFromNonBatch</code> limits visibility of some fields to the same graduation year. Completeness is an integer 0–100 derived from filled profile fields so that alumni see a concrete reason to finish the form.</p>
+    <p>The profile builder (<code>/profile</code>) writes phone, company, job title, graduation year, industry, degree, bio, LinkedIn URL, location, mentor badge and privacy flags, plus a many-to-many skill cloud. Employment_History stores a timeline (start year, end year, current flag) used by the employment report. Saving is <code>PUT /api/profiles/me</code>. Test TC-PROF-02 asserts that a student fetching another user’s profile does not receive a hidden phone number.</p>
+
+    <h4>3.3.4 Referral Hub (jobs)</h4>
+    <p>Alumni and administrators post jobs. Title, company, description and a valid LinkedIn job URL are required; the URL is normalised and rejected if it is not a LinkedIn job link. Optional fields are requirements, location, deadline and recommend-to-department. When recommend is true, students in that department receive an in-app notification (TC-JOB-02). Listings can be filtered by query string and department. Students apply once per job with a cover note; unique <code>(JobID, StudentUserID)</code> prevents duplicates. Application status moves through applied, reviewing, referred and rejected. Non-admin users see only active jobs plus their own posts.</p>
+
+    <h4>3.3.5 Campus events</h4>
+    <p>Administrators (and the role checks that treat admin as superuser) create events with title, description, date, department, capacity and venue. Students and alumni RSVP until capacity is reached. RSVP status is <code>going</code> or <code>cancelled</code>. Attendance is exported as CSV for a single event. The dashboard’s “upcoming events” count is <code>EventDate &gt;= NOW()</code>, which is why a freshly seeded calendar can show zero upcoming rows while past or far-future seed events still exist on the Events page.</p>
+
+    <h4>3.3.6 Mentorship bridge</h4>
+    <p>The mentor directory returns verified alumni with <code>MentorBadge = 1</code> and an <code>ActiveLoad</code> count of pending and active mentorships so that students can see who is already busy. A student submits a personal statement; the row starts as Pending. The alumnus accepts (Active, <code>AcceptedAt</code> set), declines, or later marks Completed. Session notes are stored in Mentorship_Sessions. Students also have an open request board (Mentorship_Requests) for broadcast needs. Get in Touch is a <code>mailto:</code> action rather than a live chat, which keeps v1.0 inside the SRS out-of-scope decision on WebSockets.</p>
+
+    <h4>3.3.7 Reports and notifications</h4>
+    <p>Report routes are gated to <code>admin</code> and <code>viewer</code>. Employment joins verified alumni with profiles and optional department/year filters. Mentorship lists mentor, student, status and timestamps. Events list title, date, capacity and going-count. Each report can be generated on screen, downloaded as CSV, or streamed as PDF through PDFKit. If the on-screen table is empty, the Generate action in the UI refreshes the query — the path used when capturing Figure 13.</p>
+    <p>Notifications are in-app rows (type, title, body, optional JSON payload, read flag). They fire on verification, job recommendation, mentorship requests and related events. They are not a substitute for email except for password reset.</p>
+
+    <h4>3.3.8 Challenges encountered</h4>
+    <p>The most visible engineering issue was mixed use of <code>localhost</code> versus <code>127.0.0.1</code>. Browsers treat them as different origins; cookies set on one host are not sent to the other, and CORS preflights fail. The fix was to rewrite <code>/api/*</code> through Next.js so the page and the API appear same-origin, and to document 127.0.0.1 as the viva URL. A second issue was sheet matching: registration numbers must match the sheet exactly, including hyphens. A third was port 3306 contention between XAMPP MySQL and Docker MySQL; the README now states that only one listener may own that port. A fourth was empty pending queues during screenshot capture after seed verification; the Verified tab and Generate on reports were used so that Chapter 5 still shows live data rather than empty states.</p>
+
+    <h3>3.4 Testing</h3>
+    <p>The test strategy has four layers, matching the verification approach in Sommerville: automated API acceptance tests, manual Postman checks, an end-to-end viva script, and responsive layout checks below 960 px.</p>
+    <p><strong>Automated SRS suite.</strong> <code>apps/api/src/srs-tests.ts</code>, run with <code>npm run test:srs</code> against a live API, logs in as alumni, admin and student, then asserts TC-AUTH-01 (JWT issued), TC-AUTH-02 (wrong password → 401), TC-AUTH-03 / TC-RBAC-01 (student forbidden on admin users), TC-AUTH-04 (admin can list users), TC-PROF-01/02 (profile save and privacy hide), TC-JOB-01/02 (post and recommend notification), TC-EVT-01/02 (create and RSVP), TC-MENT-01/02 (request and accept → Active), and TC-RPT-01 (dashboard totals include an alumni count). Failures print <code>FAIL</code> with HTTP status and exit 1.</p>
+    <p><strong>Security checks.</strong> Parameterized SQL is used throughout; there is no string-concatenated query in the route files. Rate limiters return 429 with a JSON error. Public register cannot set administrator. Viewer cannot post jobs. Load testing with JMeter is optional for v1.0 and was not claimed as a delivered artefact.</p>
+    <p><strong>Usability.</strong> The shell collapses navigation on narrow viewports. Forms use explicit labels. Password fields include a show/hide control. Error messages from the API are shown on the form rather than as an uncaught exception.</p>
+    <h4>3.4.3 Representative test procedures</h4>
+    <p>The following procedures are the ones an examiner can repeat in under fifteen minutes. They are not a substitute for the automated suite; they show that the screens in Chapter 5 are connected to the database.</p>
+    <p><strong>TP-1 Login and RBAC.</strong> Open http://127.0.0.1:3000. Sign in as <code>student@usp.edu.pk</code>. Confirm that Verify users and Departments are absent from the sidebar. Sign out. Sign in as <code>admin@usp.edu.pk</code>. Confirm that those links appear and that Overview shows the alumni total.</p>
+    <p><strong>TP-2 Verification gate.</strong> Sign in as <code>pending@usp.edu.pk</code>. The API must refuse a dashboard load. Sign in as admin, open Verify users, locate the pending row if present, or the Verified tab if the queue is empty, and confirm that role can be changed only among alumni, student and viewer.</p>
+    <p><strong>TP-3 Referral Hub.</strong> As alumni, post a job with a LinkedIn job URL and recommend-to-department. As student, confirm a notification and submit an application with a cover note. As alumni, open the applicant inbox.</p>
+    <p><strong>TP-4 Mentorship.</strong> As student, filter the mentor directory, submit a personal statement. As alumni, accept. Confirm dashboard active-mentorship count. Add a session note. Mark completed.</p>
+    <p><strong>TP-5 Reports.</strong> As viewer, open Reports. If the table is empty, click Generate. Download employment CSV and open it in a spreadsheet; names of seeded alumni must appear. Repeat for PDF. Confirm a student token cannot call <code>/api/reports</code>.</p>
+  
+    <h3>3.5 Module behaviour</h3>
+    <p>Section 3.3 recorded how each area was built. This section records the rules an examiner can check without opening the source. The rules are the functional requirements of the specification, limited to the behaviour that exists in version 1.0. Each module names the table it writes, the role that may call it, and the test or figure that shows it.</p>
+
+    <h4>3.5.1 Authentication</h4>
+    <p>Registration does not ask the visitor to type a name, an email or a role. Those values come from the university sheet when the registration number matches. The password is the only secret the visitor chooses, and it must be at least eight characters. The insert sets IsVerified to 0 and creates an empty Profiles row in the same piece of work, so a later profile save is an update rather than a missing-row error. Duplicate email or duplicate University ID returns 409. An unknown number returns 404. A sheet that cannot be fetched returns 502 and does not create a half-written user.</p>
+    <p>Login checks the bcrypt hash at cost 12, then refuses a suspended account, then refuses an unverified account unless the role is administrator. The token carries userId, email, role, fullName, isVerified and department. It is stored as an httpOnly cookie named token, with SameSite=Lax, and is also returned in JSON so the web helper can send Authorization: Bearer when a cookie would not be visible to client script. Logout clears the cookie. Forgot-password stores only the SHA-256 hash of a one-hour token and answers with the same sentence whether or not the email exists.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 32 — Authentication rules</caption>
+      <tr><th>Rule</th><th>Result</th></tr>
+      <tr><td>Public register with role = admin</td><td>Refused. The role comes from the sheet or from an administrator.</td></tr>
+      <tr><td>Wrong password</td><td>HTTP 401. TC-AUTH-02.</td></tr>
+      <tr><td>Unverified student or alumni on a protected route</td><td>HTTP 403.</td></tr>
+      <tr><td>Student calls an admin route</td><td>HTTP 403. TC-AUTH-03 and TC-RBAC-01.</td></tr>
+      <tr><td>Auth routes</td><td>Limited to 20 attempts per 15 minutes. Forgot-password is limited to 5 per hour.</td></tr>
+    </table>
+
+    <h4>3.5.2 Profiles and the directory</h4>
+    <p>The directory lists verified alumni who are not suspended. Filters are department, industry, graduation year and the mentor badge. Opening a card shows company, title, industry, skills and biography. Phone and other contact fields are omitted when HideContact is set. HideFromNonBatch limits some fields to viewers in the same graduation year. Both flags are applied in the SQL result, which is what TC-PROF-02 checks, not in a style rule that a caller could ignore.</p>
+    <p>The profile builder writes phone, company, job title, graduation year, industry, degree, biography, LinkedIn URL, location, mentor badge and the two privacy flags. Skills are replaced as a set on save through Profile_Skills. Employment_History stores the timeline the employment report reads. Completeness is an integer from 0 to 100 computed from filled fields, so the alumnus sees a number rather than a reminder with no measure. Saving is PUT /api/profiles/me. A student may keep a lighter profile. A viewer does not edit one.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 33 — Profile and directory rules</caption>
+      <tr><th>Rule</th><th>Result</th></tr>
+      <tr><td>Unverified or suspended alumnus</td><td>Absent from the directory.</td></tr>
+      <tr><td>Mentor badge off</td><td>Absent from the mentor directory. Present in the general directory if verified.</td></tr>
+      <tr><td>HideContact on</td><td>Phone is not returned to another student.</td></tr>
+      <tr><td>Completeness</td><td>Recalculated on every successful save.</td></tr>
+    </table>
+
+    <h4>3.5.3 Referral Hub</h4>
+    <p>Alumni and administrators create jobs. Students do not. Title, company, description and a LinkedIn job URL are required. The URL is normalised and rejected when it is not a LinkedIn job link, which stops a post that is only a homepage or a document. Optional fields are requirements, location, deadline and recommend-to-department. When recommend is true, each student whose department matches the chosen code receives an in-app notification. That is TC-JOB-02.</p>
+    <p>A student applies once. The unique key on (JobID, StudentUserID) is the guarantee. The application stores a cover note and a status of applied, reviewing, referred or rejected. The posting alumnus sees the applicant list. Other alumni do not. Non-admin users see active jobs plus their own posts, so a withdrawn listing disappears from the student board and remains visible to the person who posted it. Deleting a user cascades to that user’s jobs and applications.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 34 — Referral Hub rules</caption>
+      <tr><th>Rule</th><th>Result</th></tr>
+      <tr><td>Missing LinkedIn job URL</td><td>The post is rejected.</td></tr>
+      <tr><td>Second application by the same student</td><td>Rejected by the unique key.</td></tr>
+      <tr><td>Recommend to a department</td><td>One notification per student in that department.</td></tr>
+      <tr><td>Viewer or student token on create</td><td>HTTP 403 for a student create. Viewers cannot post.</td></tr>
+    </table>
+
+    <h4>3.5.4 Events</h4>
+    <p>Administrators create events with title, description, date, department, capacity and venue. Students and alumni RSVP. The status is going or cancelled. Capacity counts rows whose status is going. A further going response is refused when that count equals Capacity. Cancelling frees a place. Attendance export is a CSV of the participants for that event. The dashboard count of upcoming events is EventDate at or after the current time, so a calendar can still show earlier seed events while the overview card shows zero. The specification’s wording “Attending / Not Attending” is this pair of statuses.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 35 — Event rules</caption>
+      <tr><th>Rule</th><th>Result</th></tr>
+      <tr><td>Create</td><td>Administrator only. TC-EVT-01.</td></tr>
+      <tr><td>RSVP at capacity</td><td>Refused. A cancelled row does not consume a seat.</td></tr>
+      <tr><td>Same user, same event</td><td>One Event_Participants row. A second RSVP updates it.</td></tr>
+      <tr><td>Viewer</td><td>May read reports about events. May not RSVP.</td></tr>
+    </table>
+
+    <h4>3.5.5 Mentorship</h4>
+    <p>The mentor directory returns verified alumni with MentorBadge = 1 and an ActiveLoad count of pending and active mentorships, so a student can see who is already busy. A request stores the personal statement and starts at pending. The alumnus accepts, which sets active and AcceptedAt, or declines. Completion sets completed and CompletedAt. Session notes are rows in Mentorship_Sessions and are accepted only while the pair is active. Students also have an open request board, Mentorship_Requests, for a need that is not yet aimed at one alumnus. Get in Touch is a mailto link. The specification placed live chat outside version 1.0, and the build does not add a socket.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 36 — Mentorship rules</caption>
+      <tr><th>Rule</th><th>Result</th></tr>
+      <tr><td>Badge off</td><td>The alumnus is not offered as a mentor.</td></tr>
+      <tr><td>Duplicate pending request</td><td>HTTP 409. TC-MENT-01 accepts 201 or that 409.</td></tr>
+      <tr><td>Accept</td><td>Status becomes active. TC-MENT-02.</td></tr>
+      <tr><td>Decline</td><td>The lifecycle stops. The student may approach a different alumnus.</td></tr>
+      <tr><td>Session note</td><td>Stored only for an active pair, with a date and the author.</td></tr>
+    </table>
+
+    <h4>3.5.6 Reports and notifications</h4>
+    <p>Report routes allow admin and viewer only. Employment joins verified alumni to profiles and optional employment-history rows, with department and graduation-year filters. Mentorship lists the mentor, the student, the status and the timestamps. Events list title, date, capacity and the going count. Each report can be shown on screen, downloaded as CSV, or streamed as PDF. An empty table is a valid answer. The Generate button reruns the query, which is the step used when Figure 13 was captured. Notifications are in-app rows with a type, title, body, optional JSON payload and a read flag. They are written on verification, on a recommended job, and on mentorship changes. Email is used for password reset only, through Resend, and is not claimed as a second notification channel for jobs or events.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 37 — Report and notification rules</caption>
+      <tr><th>Rule</th><th>Result</th></tr>
+      <tr><td>Student or alumni calls /api/reports</td><td>HTTP 403.</td></tr>
+      <tr><td>Viewer calls verify-users</td><td>HTTP 403. The sidebar also hides the link.</td></tr>
+      <tr><td>Dashboard alumni total</td><td>A number. TC-RPT-01. The Chapter 5 seed shows 103.</td></tr>
+      <tr><td>PDF</td><td>Produced by PDFKit on the server, not by the browser print dialog.</td></tr>
+    </table>
+
+</section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">4. System Design</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter specifies the design that FYDP-II implemented. It names the four actors from the specification, maps functional and non-functional requirements onto the code, and then gives the architecture, the use cases, the activity and sequence views, the context diagram, the data design and the interface. Diagrams and use-case descriptions are included here because the FYDP-I document left them as placeholders. Each one describes the system that was built, not a second copy of the specification.</p>
+    <h3>4.1 Design Overview and Requirements</h3>
+    <p>Four actors share one portal. Students search alumni, apply for jobs, request mentors and RSVP. Alumni manage profiles, post jobs, accept or decline mentorship and RSVP. Administrators verify identity, maintain departments, moderate jobs, operate the campus calendar and export reports. Accreditation viewers export employment, mentorship and event files only; they do not post jobs or verify users. Table 3 traces functional requirements to code. Table 6 records non-functional requirements. Table 7 summarises permissions.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 3 — Requirements mapped to code</caption>
+      <tr><th>ID</th><th>Requirement</th><th>Implementation</th></tr>
+      <tr><td>FR-1</td><td>Registration from official records</td><td>Sheet lookup + pending Users insert</td></tr>
+      <tr><td>FR-2</td><td>Login / logout / password reset</td><td>JWT cookie, bcrypt 12, Resend reset</td></tr>
+      <tr><td>FR-3</td><td>RBAC</td><td>admin, alumni, student, viewer in <code>requireAuth</code></td></tr>
+      <tr><td>FR-4</td><td>Profile</td><td>Builder, skills, privacy, completeness, employment history</td></tr>
+      <tr><td>FR-5</td><td>Directory</td><td>Search and filter verified alumni</td></tr>
+      <tr><td>FR-6</td><td>Referral Hub</td><td>Post, LinkedIn URL, recommend, apply, inbox</td></tr>
+      <tr><td>FR-7</td><td>Events</td><td>Create, RSVP, capacity, attendance CSV</td></tr>
+      <tr><td>FR-8</td><td>Mentorship</td><td>Directory, lifecycle, sessions, open board</td></tr>
+      <tr><td>FR-9</td><td>Notifications</td><td>In-app list; Resend for reset mail only</td></tr>
+      <tr><td>FR-10</td><td>Reports</td><td>Employment, mentorship, events — CSV and PDF</td></tr>
+    </table>
+        <h3>4.1.1 Functional requirements, one by one</h3>
+    <p>Table 3 groups the specification into ten rows. The specification itself numbers the requirements more finely. The notes below keep those numbers and state only the behaviour version 1.0 implements. Where the specification named a control that was not built, the note says so in the same sentence.</p>
+    <h4>Authentication</h4>
+    <p><strong>FR-AUTH-01.</strong> A user registers and logs in with an email and a password. Registration does not ask for the email. The sheet supplies it when the registration number matches. Login then uses that email. Four roles are accepted: administrator, alumni, student and viewer.</p>
+    <p><strong>FR-AUTH-02.</strong> A successful login issues a JWT. The algorithm is HS256. The lifetime is seven days, which is the configured session, not a browser session cookie. The token is an httpOnly cookie and is also returned in the JSON body.</p>
+    <p><strong>FR-AUTH-03.</strong> Every protected route checks the role. A student cannot open the user-administration list or change a role. A viewer cannot post a job. The sidebar hides the same links. The API check is the one that counts, because the menu can be bypassed.</p>
+    <p><strong>FR-AUTH-04.</strong> The administrator verifies an account against the University ID before that account may use the portal. The sheet match is the first check. The administrator’s Verify action is the second. Until both have happened, a non-admin token is refused with 403.</p>
+    <p><strong>FR-AUTH-05.</strong> Password reset sends a time-limited link. The stored value is the SHA-256 hash of the token. The reply does not reveal whether the email is registered. Mail goes through Resend when a key is configured. The viva uses the seeded passwords and does not depend on that mail arriving.</p>
+    <p><strong>FR-AUTH-06.</strong> Logout clears the cookie. A later request without a cookie or a Bearer token is unauthenticated. The specification’s phrase “invalidate the JWT” is met by discarding the only copy the browser holds. There is no server-side token blocklist in version 1.0. A stolen token remains valid until it expires, which is why the cookie is httpOnly and the viva host is 127.0.0.1.</p>
+    <h4>Profiles</h4>
+    <p><strong>FR-PROF-01.</strong> An alumnus creates and updates company, title, graduation year, industry and biography. Deleting a profile is not a separate button. Removing the user cascades the profile. The ordinary action is update.</p>
+    <p><strong>FR-PROF-02.</strong> Skills are a set, stored in Profile_Skills against the Skills lookup. The form replaces the set on save. A skill name is unique, so two alumni share one Skills row rather than two spellings of the same word.</p>
+    <p><strong>FR-PROF-03.</strong> HideContact and HideFromNonBatch are the privacy toggle. They are applied when another user reads the profile. TC-PROF-02 checks the phone.</p>
+    <p><strong>FR-PROF-04.</strong> The profile stores a LinkedIn profile URL. A job stores a different column, LinkedInJobUrl, and that one must be a job link. The two are not interchangeable.</p>
+    <p><strong>FR-PROF-05.</strong> Completeness is an integer from 0 to 100 derived from filled fields and shown on the profile. It is not a badge granted by an administrator.</p>
+    <p><strong>FR-PROF-06.</strong> The administrator can list, filter, verify, suspend and, from the reports, export alumni. Suspension blocks the next login. Verification is the gate in Figure 7.</p>
+    <h4>Jobs</h4>
+    <p><strong>FR-JOB-01.</strong> An alumnus posts, edits and removes a listing at the current employer. Title, company and description are required, and so is the LinkedIn job URL, which is stricter than the specification’s original field list and is the rule the form enforces.</p>
+    <p><strong>FR-JOB-02.</strong> PostedByUserID is the foreign key to the alumnus. Deleting that user cascades the jobs. The listing is never an orphan.</p>
+    <p><strong>FR-JOB-03.</strong> Recommend-to-department writes one in-app notification per student in the chosen department. It does not send email. TC-JOB-02 looks for that notification.</p>
+    <p><strong>FR-JOB-04.</strong> A student browses active listings, filters them, and applies with a cover note. The unique pair of job and student stops a second application.</p>
+    <p><strong>FR-JOB-05.</strong> The alumnus who posted the job sees the applicants and their status. Another alumnus does not see that inbox.</p>
+    <p><strong>FR-JOB-06.</strong> An administrator can deactivate a listing. Inactive rows stay out of the student list. The specification’s word “approve before publish” is not a second queue. Posts are visible when they are active. Moderation is removal, not a prior approval step.</p>
+    <h4>Events</h4>
+    <p><strong>FR-EVT-01.</strong> An administrator creates, updates and deletes an event. The fields are title, description, date, department, capacity and venue.</p>
+    <p><strong>FR-EVT-02.</strong> Alumni and students set going or cancelled. Those are the specification’s Attending and Not Attending.</p>
+    <p><strong>FR-EVT-03.</strong> Event_Participants stores the RSVP. The attendance CSV is the summary an administrator downloads for one event.</p>
+    <p><strong>FR-EVT-04.</strong> The Events page is the calendar of cards with date, venue, department, capacity and the RSVP control. A separate month-grid component was not required for the demonstration. The date and the capacity are on the card.</p>
+    <p><strong>FR-EVT-05.</strong> A new event can notify users. The channel is the in-app inbox. The specification’s instant toast is the notification list, which remains after the page is reloaded. A toast that vanishes was not the record.</p>
+    <h4>Mentorship</h4>
+    <p><strong>FR-MENT-01.</strong> The mentor badge is MentorBadge on the profile. Only those alumni appear in the mentor directory.</p>
+    <p><strong>FR-MENT-02.</strong> The student filters that directory by department, graduation year and industry, and can see ActiveLoad.</p>
+    <p><strong>FR-MENT-03.</strong> The student sends a personal statement. The row is inserted as pending.</p>
+    <p><strong>FR-MENT-04.</strong> The alumnus accepts, declines or completes. Accept sets active and AcceptedAt. Complete sets completed and CompletedAt.</p>
+    <p><strong>FR-MENT-05.</strong> Mentorships holds the status. The specification listed Pending, Active and Completed. The build adds Declined, because a refusal is not the same as a request that is still waiting.</p>
+    <p><strong>FR-MENT-06.</strong> The mentorship report lists pairs, status and timestamps for the administrator and the viewer. It is one of the three extracts on the Reports page.</p>
+    <h4>Reports</h4>
+    <p><strong>FR-RPT-01.</strong> The administrator overview shows totals for alumni, students, referrals, mentorships, events and pending verifications. TC-RPT-01 checks that the alumni total is a number.</p>
+    <p><strong>FR-RPT-02.</strong> Employment, mentorship and event reports accept department and year filters. Industry distribution is visible as a column on the employment extract and as the department chart on the overview. A separate charting library was not added.</p>
+    <p><strong>FR-RPT-03.</strong> The viewer opens the same reports and cannot change users, jobs or mentorships.</p>
+    <p><strong>FR-RPT-04.</strong> Each report downloads as CSV or as PDF. PDF is generated on the server.</p>
+
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 6 — Non-functional requirements</caption>
+      <tr><th>ID</th><th>Quality</th><th>How it is met in v1.0</th></tr>
+      <tr><td>NFR-1</td><td>Security</td><td>bcrypt 12, JWT HS256, httpOnly cookie, parameterized SQL, rate limits, no public admin signup</td></tr>
+      <tr><td>NFR-2</td><td>Usability</td><td>Role-based shell, labelled forms, demo accounts on the home page for viva</td></tr>
+      <tr><td>NFR-3</td><td>Compatibility</td><td>Chrome, Edge, Firefox; Windows 10/11; Node 20; MySQL 8 or MariaDB</td></tr>
+      <tr><td>NFR-4</td><td>Maintainability</td><td>TypeScript, split route files, schema in <code>mysql/init.sql</code>, seed on empty Users</td></tr>
+      <tr><td>NFR-5</td><td>Deployability</td><td>Docker Compose or two <code>npm run dev</code> terminals plus XAMPP</td></tr>
+      <tr><td>NFR-6</td><td>Evidence</td><td>CSV/PDF reports and dashboard totals suitable for a review pack</td></tr>
+    </table>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 7 — Role permissions (✓ allowed, — denied)</caption>
+      <tr><th>Action</th><th>Admin</th><th>Alumni</th><th>Student</th><th>Viewer</th></tr>
+      <tr><td>Sign in after verification</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Verify / suspend / change role</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Edit own profile</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+      <tr><td>Browse alumni directory</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Post Referral Hub job</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
+      <tr><td>Apply to a job</td><td>✓</td><td>—</td><td>✓</td><td>—</td></tr>
+      <tr><td>Create campus event</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>RSVP to event</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+      <tr><td>Request / accept mentorship</td><td>✓</td><td>accept</td><td>request</td><td>—</td></tr>
+      <tr><td>Generate CSV/PDF reports</td><td>✓</td><td>—</td><td>—</td><td>✓</td></tr>
+    </table>
+
+    <h3>4.1.2 User classes</h3>
+    <p>The specification defines four user classes. FYDP-II implements each class as a value of <code>Users.Role</code>. A person cannot choose the administrator role on the public registration form. The administrator assigns alumni, student or viewer after the University ID has been checked.</p>
+    <p><strong>Administrator.</strong> The administrator verifies or suspends accounts, changes a non-admin role, maintains the department catalogue, creates campus events, moderates job posts, and exports reports. The role is expected to understand the department codes (01-CS through 07-MATH) and to use a browser. In the seeded system this account is <code>admin@usp.edu.pk</code>.</p>
+    <p><strong>Alumni.</strong> Alumni are the primary contributors. After verification they maintain a professional profile, set the open-to-mentor badge and the privacy flags, post jobs at their current employer, review applications, accept or decline mentorship, and RSVP to events. The specification assumed basic familiarity with a site such as LinkedIn. The portal asks for the same kind of fields: company, title, industry, skills and a LinkedIn URL.</p>
+    <p><strong>Student.</strong> Current students search the directory, apply to Referral Hub posts with a cover note, request a mentor with a personal statement, and RSVP until an event reaches capacity. They cannot post jobs, verify users or export accreditation files. This class is the beneficiary of the Alumni–Student Bridge.</p>
+    <p><strong>Accreditation viewer.</strong> The viewer has read-only access to employment, mentorship and event reports, as CSV or PDF, with optional department and graduation-year filters. The viewer cannot verify users, post jobs or change mentorship status. The role exists so that a programme review can collect evidence without receiving an administrator password.</p>
+    <h4>Assumptions taken from the specification</h4>
+    <p>The build assumes that users can operate a current browser, that the demonstration machine can run Node.js and MySQL or MariaDB, and that registration data on the university sheet is the identity source. The sheet must be reachable at sign-up; if it is not, registration fails closed and the seeded accounts still allow the viva to proceed. Passwords are chosen by the user and stored only as a bcrypt hash. The specification’s assumption of an <code>@usp.edu.pk</code> email pattern is met by the addresses on the sheet and by the seeded accounts. It is not implemented as a separate domain-regex gate in addition to the sheet lookup.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 11 — Constraints carried from the specification into version 1.0</caption>
+      <tr><th>Constraint</th><th>Effect on FYDP-II</th></tr>
+      <tr><td>Fixed academic time</td><td>Core paths only: identity, profiles, jobs, events, mentorship, reports. No mobile client and no automated mentor matching.</td></tr>
+      <tr><td>Internet for live features</td><td>The portal is a web application. Sheet lookup and password-reset mail need a network. The seeded database can be shown offline once it has been created.</td></tr>
+      <tr><td>Short user training</td><td>Labels, role-based menus and the home-page demo accounts reduce the steps an examiner needs. A separate onboarding tour was not built.</td></tr>
+      <tr><td>Standalone system</td><td>No LMS and no campus single sign-on. Google Sheets is a read-only lookup at registration, not the system of record afterwards.</td></tr>
+    </table>
+
+    <h3>4.2 Architecture</h3>
+    <p>The system is a three-tier web application. The browser loads Next.js routes. Server components and client components call <code>/api/...</code>, which Next.js rewrites to Express. Express middleware authenticates the JWT, authorises the role, and runs parameterized SQL. InnoDB enforces foreign keys. Figure 1 shows the runtime. Figure 2 shows the mentorship state machine. Figure 3 shows sign-up.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-tier architecture">
+        <rect x="150" y="12" width="380" height="58" rx="4" fill="#fff" stroke="#222" stroke-width="1.4"/>
+        <text x="340" y="35" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="14" font-weight="bold">Presentation — Next.js 15</text>
+        <text x="340" y="54" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="12">Browser at http://127.0.0.1:3000 · rewrite /api/*</text>
+        <polygon points="340,70 334,82 346,82" fill="#222"/>
+        <line x1="340" y1="70" x2="340" y2="88" stroke="#222" stroke-width="1.4"/>
+        <rect x="150" y="90" width="380" height="58" rx="4" fill="#fff" stroke="#222" stroke-width="1.4"/>
+        <text x="340" y="113" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="14" font-weight="bold">Application — Express and TypeScript</text>
+        <text x="340" y="132" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="12">http://127.0.0.1:4000 · JWT · RBAC · parameterized SQL</text>
+        <line x1="340" y1="148" x2="340" y2="166" stroke="#222" stroke-width="1.4"/>
+        <polygon points="340,166 334,154 346,154" fill="#222"/>
+        <rect x="150" y="172" width="380" height="58" rx="4" fill="#fff" stroke="#222" stroke-width="1.4"/>
+        <text x="340" y="195" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="14" font-weight="bold">Data — MySQL 8 or MariaDB</text>
+        <text x="340" y="214" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="12">Port 3306 · database ampns · InnoDB, third normal form</text>
+      </svg>
+    </div>
+    <p class="caption">Figure 1 — Three-tier architecture of the Alumni Management and Networking System</p>
+    <div class="diagram">
+      <svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mentorship lifecycle">
+        <rect x="16" y="70" width="120" height="48" rx="18" fill="#fff" stroke="#222"/>
+        <text x="76" y="99" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="13">Pending</text>
+        <line x1="136" y1="86" x2="188" y2="50" stroke="#222"/>
+        <polygon points="188,50 176,50 182,62" fill="#222"/>
+        <line x1="136" y1="102" x2="188" y2="138" stroke="#222"/>
+        <polygon points="188,138 176,132 182,146" fill="#222"/>
+        <rect x="190" y="22" width="120" height="48" rx="18" fill="#fff" stroke="#222"/>
+        <text x="250" y="51" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="13">Active</text>
+        <rect x="190" y="114" width="120" height="48" rx="18" fill="#fff" stroke="#222"/>
+        <text x="250" y="143" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="13">Declined</text>
+        <line x1="310" y1="46" x2="390" y2="46" stroke="#222"/>
+        <polygon points="390,46 378,40 378,52" fill="#222"/>
+        <rect x="392" y="22" width="140" height="48" rx="18" fill="#fff" stroke="#222"/>
+        <text x="462" y="51" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="13">Completed</text>
+        <text x="250" y="16" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="11">accept</text>
+        <text x="250" y="180" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="11">decline</text>
+        <text x="350" y="38" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="11">complete</text>
+        <text x="560" y="110" font-family="Times New Roman, Times, serif" font-size="12">Sessions may be</text>
+        <text x="560" y="128" font-family="Times New Roman, Times, serif" font-size="12">added only while</text>
+        <text x="560" y="146" font-family="Times New Roman, Times, serif" font-size="12">the status is Active.</text>
+      </svg>
+    </div>
+    <p class="caption">Figure 2 — Mentorship lifecycle (Pending, Active, Declined, Completed)</p>
+    <div class="diagram">
+      <svg viewBox="0 0 700 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Registration lookup">
+        <g font-family="Times New Roman, Times, serif" font-size="12">
+          <rect x="8" y="48" width="130" height="52" fill="#fff" stroke="#222"/><text x="73" y="70" text-anchor="middle">Registration</text><text x="73" y="86" text-anchor="middle">number + password</text>
+          <rect x="168" y="48" width="130" height="52" fill="#fff" stroke="#222"/><text x="233" y="70" text-anchor="middle">Sheet lookup</text><text x="233" y="86" text-anchor="middle">exact University ID</text>
+          <rect x="328" y="48" width="140" height="52" fill="#fff" stroke="#222"/><text x="398" y="70" text-anchor="middle">Pending account</text><text x="398" y="86" text-anchor="middle">IsVerified = 0</text>
+          <rect x="498" y="48" width="140" height="52" fill="#fff" stroke="#222"/><text x="568" y="70" text-anchor="middle">Admin verifies</text><text x="568" y="86" text-anchor="middle">then JWT login</text>
+          <line x1="138" y1="74" x2="168" y2="74" stroke="#222"/><polygon points="168,74 158,69 158,79" fill="#222"/>
+          <line x1="298" y1="74" x2="328" y2="74" stroke="#222"/><polygon points="328,74 318,69 318,79" fill="#222"/>
+          <line x1="468" y1="74" x2="498" y2="74" stroke="#222"/><polygon points="498,74 488,69 488,79" fill="#222"/>
+          <text x="233" y="28" text-anchor="middle" font-size="11">unknown number → 404, no account</text>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 3 — Registration-number lookup at sign-up</p>
+    <p>CORS is configured to allow the web origin plus localhost, 127.0.0.1 and private LAN addresses so that a viva laptop can be demonstrated on a local network if required. JSON bodies are capped at 1 MB. Unmatched API paths return 404; uncaught errors return 500 without leaking SQL. Health is <code>GET /api/health</code>, which pings <code>SELECT 1</code>.</p>
+    <h4>4.2.1 Use-case scenarios</h4>
+    <p>Five stories were used as design walkthroughs and are the same stories as the viva script. The formal preconditions, main flows and exceptions are in Section 4.5, so they are not repeated as a second narrative here.</p>
+    <ol>
+      <li><strong>Student registration.</strong> Sheet lookup, pending account, administrator verification, then a student overview.</li>
+      <li><strong>Alumni referral.</strong> A verified alumnus posts a job with a LinkedIn URL, optionally notifies a department, and a student applies once.</li>
+      <li><strong>Mentorship.</strong> A student requests an alumnus who has the mentor badge. Accept moves the row to Active. A session note may follow. Completed is the exportable end state.</li>
+      <li><strong>Campus event.</strong> An administrator sets a capacity. RSVP stops at that capacity. Attendance is a CSV from the event, not from a side sheet.</li>
+      <li><strong>Accreditation extract.</strong> A viewer filters employment, mentorship or events and downloads CSV or PDF, without user-administration rights.</li>
+    </ol>
+
+    <h3>4.3 Data Design</h3>
+    <p>The schema in <code>mysql/init.sql</code> is third normal form. Each non-key attribute depends on the whole primary key and not on another non-key attribute. Junction tables implement many-to-many relationships (Profile_Skills, Event_Participants). Enumerations are MySQL ENUM types for role, application status, RSVP status and mentorship status, which prevents illegal state strings at the database boundary as well as in TypeScript. Foreign keys use <code>ON DELETE CASCADE</code> so that deleting a user removes profiles, applications and notifications rather than leaving orphans. Table 4 lists the core tables.</p>
+    <table>
+      <caption class="caption" style="caption-side:bottom;">Table 4 — Core tables</caption>
+      <tr><th>Table</th><th>Purpose</th></tr>
+      <tr><td>Departments</td><td>Code, name, active flag (displayed as 01-CS, 02-IT, …)</td></tr>
+      <tr><td>Users</td><td>Email, bcrypt hash, role, University ID, verified, suspended, reset token</td></tr>
+      <tr><td>Profiles</td><td>Employment snapshot, LinkedIn, mentor badge, privacy, completeness</td></tr>
+      <tr><td>Skills / Profile_Skills</td><td>Many-to-many skill cloud</td></tr>
+      <tr><td>Employment_History</td><td>Career timeline rows for the employment report</td></tr>
+      <tr><td>Jobs / Job_Applications</td><td>Referral Hub listings and applicants</td></tr>
+      <tr><td>Events / Event_Participants</td><td>Calendar, RSVP, attendance</td></tr>
+      <tr><td>Mentorships</td><td>Bridge lifecycle between one alumnus and one student</td></tr>
+      <tr><td>Mentorship_Requests</td><td>Open student request board</td></tr>
+      <tr><td>Mentorship_Sessions</td><td>Dated notes on an active mentorship</td></tr>
+      <tr><td>Notifications</td><td>In-app inbox</td></tr>
+    </table>
+    <p>Indexes exist on role, department, job activity, event date, mentorship status and notification unread flags, matching the dashboard and directory queries. The API’s <code>ensureSchema()</code> applies <code>init.sql</code> on boot and then runs light migrations if a column was added after the first freeze. If <code>Users</code> is empty and <code>SEED_ON_BOOT</code> is true, <code>seedAll</code> inserts demo administrators, role accounts, approximately one hundred alumni, fifty students, jobs, events and a handful of mentorships so that a USB copy is never an empty login screen.</p>
+    <h4>4.3.1 Data dictionary (selected columns)</h4>
+    <p>Table 9 records the Users columns that implement identity and RBAC. Table 10 records the Jobs columns that implement the Referral Hub. Other tables follow the same style: enumerated status, foreign keys, and timestamps.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 9 — Users (selected columns)</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>UserID</td><td>INT PK</td><td>Surrogate key</td></tr>
+      <tr><td>Email</td><td>VARCHAR(255) UNIQUE</td><td>From the university sheet at register</td></tr>
+      <tr><td>PasswordHash</td><td>VARCHAR(255)</td><td>bcrypt cost 12</td></tr>
+      <tr><td>Role</td><td>ENUM</td><td>admin, alumni, student, viewer</td></tr>
+      <tr><td>FullName</td><td>VARCHAR(255)</td><td>From the sheet, not a free-typed alias</td></tr>
+      <tr><td>UniversityID</td><td>VARCHAR(50)</td><td>Registration number; unique when present</td></tr>
+      <tr><td>Department</td><td>VARCHAR(100)</td><td>Canonical code used in filters and reports</td></tr>
+      <tr><td>IsVerified</td><td>TINYINT(1)</td><td>0 until administrator verify</td></tr>
+      <tr><td>IsSuspended</td><td>TINYINT(1)</td><td>Blocks login when 1</td></tr>
+      <tr><td>PasswordResetTokenHash</td><td>VARCHAR(255)</td><td>SHA-256 of the one-hour reset token</td></tr>
+    </table>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 10 — Jobs (selected columns)</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>JobID</td><td>INT PK</td><td>Surrogate key</td></tr>
+      <tr><td>PostedByUserID</td><td>INT FK</td><td>Alumni or admin who posted</td></tr>
+      <tr><td>Title, Company, Description</td><td>required text</td><td>Validated in the POST handler</td></tr>
+      <tr><td>LinkedInJobUrl</td><td>VARCHAR(500)</td><td>Required; must be a LinkedIn job link</td></tr>
+      <tr><td>RecommendToDepartment</td><td>TINYINT(1)</td><td>Triggers student notifications</td></tr>
+      <tr><td>Department</td><td>VARCHAR(100)</td><td>Target department when recommended</td></tr>
+      <tr><td>Deadline</td><td>DATE</td><td>Optional close date</td></tr>
+      <tr><td>IsActive</td><td>TINYINT(1)</td><td>Non-admin list hides inactive rows</td></tr>
+    </table>
+        <h4>4.3.2 Data dictionary (remaining tables)</h4>
+    <p>Tables 9 and 10 covered Users and Jobs. The tables below are the rest of the schema an examiner will meet in a report, a mentorship row or an RSVP. Types match <code>mysql/init.sql</code>. Nullability is stated only where it changes the rule.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 38 — Profiles</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>ProfileID</td><td>INT PK</td><td>Surrogate key</td></tr>
+      <tr><td>UserID</td><td>INT UNIQUE, FK</td><td>One profile per user. Cascade delete.</td></tr>
+      <tr><td>Phone</td><td>VARCHAR(30)</td><td>Hidden from other users when HideContact = 1</td></tr>
+      <tr><td>Company, JobTitle</td><td>VARCHAR(255)</td><td>Current employment snapshot</td></tr>
+      <tr><td>GradYear</td><td>INT</td><td>Used by directory filters and reports</td></tr>
+      <tr><td>Industry, Degree, Location</td><td>VARCHAR</td><td>Directory and report filters</td></tr>
+      <tr><td>Bio</td><td>TEXT</td><td>Free description</td></tr>
+      <tr><td>LinkedInURL</td><td>VARCHAR(500)</td><td>Profile link, distinct from a job URL</td></tr>
+      <tr><td>MentorBadge</td><td>TINYINT(1)</td><td>1 lists the alumnus in the mentor directory</td></tr>
+      <tr><td>HideContact, HideFromNonBatch</td><td>TINYINT(1)</td><td>Privacy flags enforced in the query</td></tr>
+      <tr><td>Completeness</td><td>INT</td><td>0–100, recomputed on save</td></tr>
+    </table>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 39 — Job_Applications</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>ApplicationID</td><td>INT PK</td><td>Surrogate key</td></tr>
+      <tr><td>JobID</td><td>INT FK</td><td>The listing</td></tr>
+      <tr><td>StudentUserID</td><td>INT FK</td><td>The applicant</td></tr>
+      <tr><td>Status</td><td>ENUM</td><td>applied, reviewing, referred, rejected</td></tr>
+      <tr><td>CoverNote</td><td>TEXT</td><td>Required by the student form</td></tr>
+      <tr><td>AppliedAt</td><td>DATETIME</td><td>Set on insert</td></tr>
+    </table>
+    <p>The pair (JobID, StudentUserID) is unique. That is the rule behind “a student applies once”.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 40 — Events and Event_Participants</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>EventID</td><td>INT PK</td><td>Surrogate key</td></tr>
+      <tr><td>CreatedByUserID</td><td>INT FK</td><td>Administrator who created the event</td></tr>
+      <tr><td>Title, Description</td><td>text</td><td>Shown on the calendar card</td></tr>
+      <tr><td>EventDate</td><td>DATETIME</td><td>Upcoming count uses this column</td></tr>
+      <tr><td>Department</td><td>VARCHAR(100)</td><td>Optional audience code</td></tr>
+      <tr><td>Capacity</td><td>INT</td><td>Default 100. Counts going rows.</td></tr>
+      <tr><td>VenueDetails</td><td>VARCHAR(255)</td><td>Free text</td></tr>
+      <tr><td>UserID on the participant row</td><td>INT FK</td><td>With EventID, the primary key</td></tr>
+      <tr><td>RSVPStatus</td><td>ENUM</td><td>going or cancelled</td></tr>
+    </table>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 41 — Mentorships and Mentorship_Sessions</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>MentorshipID</td><td>INT PK</td><td>Surrogate key</td></tr>
+      <tr><td>AlumnusUserID, StudentUserID</td><td>INT FK</td><td>The pair. Both reference Users.</td></tr>
+      <tr><td>Status</td><td>ENUM</td><td>pending, active, declined, completed</td></tr>
+      <tr><td>PersonalStatement</td><td>TEXT</td><td>Written by the student at request time</td></tr>
+      <tr><td>RequestedAt, AcceptedAt, CompletedAt</td><td>DATETIME</td><td>AcceptedAt and CompletedAt stay null until that step</td></tr>
+      <tr><td>SessionDate, Notes</td><td>on Sessions</td><td>A dated note. Author is CreatedByUserID.</td></tr>
+    </table>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 42 — Notifications, skills and employment history</caption>
+      <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+      <tr><td>Skills.SkillName</td><td>VARCHAR(100) UNIQUE</td><td>Lookup. Profile_Skills is the junction.</td></tr>
+      <tr><td>Employment_History</td><td>company, title, years</td><td>Many rows per profile. IsCurrent marks the present job.</td></tr>
+      <tr><td>Notifications.UserID</td><td>INT FK</td><td>The recipient, not the sender</td></tr>
+      <tr><td>Type, Title, Body</td><td>text</td><td>Shown in the in-app inbox</td></tr>
+      <tr><td>Payload</td><td>JSON</td><td>Optional link data, for example a job id</td></tr>
+      <tr><td>IsRead</td><td>TINYINT(1)</td><td>Unread count on the shell</td></tr>
+      <tr><td>Departments.Code, Name</td><td>VARCHAR</td><td>Code is unique. Display form is 01-CS and the same pattern.</td></tr>
+    </table>
+    <p>Indexes follow the queries the overview and the directory actually run: role and department on Users, active jobs, event date, mentorship status, and unread notifications. The specification asked for indexes on graduation year, industry and department. Graduation year and industry are filtered from Profiles in the directory query. Department is indexed on Users. A stored procedure for reports was allowed by the specification and was not used. Report SQL lives in the route file so that the USB copy has one place to read it.</p>
+
+    <h3>4.3.3 Non-functional requirements as built</h3>
+    <p>The specification groups quality under security, usability, performance, scalability and reliability. Table 6 is the short map. The paragraphs below say what was implemented and what was only a target.</p>
+    <p><strong>Security.</strong> Passwords are bcrypt hashes at cost 12, which meets the specification’s minimum cost of 10. Tokens are HS256 with an expiry of seven days. Protected routes call requireAuth before any query. SQL uses placeholders. Public registration cannot insert an administrator. Rate limits sit on login, register, lookup, forgot-password and the general API. CORS allows the web origin, localhost, 127.0.0.1 and private LAN addresses so a viva laptop can be reached on the room network. A tampered token fails verification and returns 401. This is the security case. It is not a penetration-test certificate.</p>
+    <p><strong>Usability.</strong> The shell hides links the role cannot use. Forms have visible labels. Password fields can be shown. API errors appear on the form. The layout stacks below 960 px, which covers a narrow browser window. The specification asked for a journey of at most five steps for registration, profile and mentorship. Registration is number, password, confirm, submit, then wait for verification. Profile save is one form. A mentorship request is directory, filter, statement, submit. An in-app tour was not built. The home page instead offers the four demonstration accounts so an examiner does not have to memorise addresses.</p>
+    <p><strong>Performance.</strong> The specification set a two-second response under 100 concurrent users, a five-second report on 10,000 alumni, and a Lighthouse score of at least 80. Those figures were not measured with JMeter or Lighthouse for this submission, and they are not reported as results. What was done is ordinary for the size of the seed: indexed filters, a thirty-second cache of the department catalogue, and JSON bodies capped at 1 MB. The seeded directory is about one hundred alumni, not ten thousand.</p>
+    <p><strong>Scalability and reliability.</strong> The API holds no server session. The JWT is the session, which is the property the specification asked for before a load balancer would make sense. The schema is third normal form. Version 1.0 is one Node process and one MySQL or MariaDB instance, which is the right shape for a viva and the wrong shape for a public hosting claim. Errors return an HTTP status and a JSON message. Uncaught failures become 500 without a SQL string. Multi-row writes that must succeed together, such as a user and the first profile, are not left half-applied. Uptime of 99 percent is a hosting target. It is not a number this report can claim for a laptop on 127.0.0.1.</p>
+
+    <h3>4.4 User-interface design</h3>
+    <p>The portal uses a two-region layout after login: a dark sidebar for navigation and a light main pane for the current module. Public pages (home, register, forgot/reset password) use a split hero and form so that the university identity is visible without a sidebar. Colour is restrained: navy/gold on the public hero, then a working interior that favours tables and forms over decoration. That choice is deliberate for a printed screenshot chapter: Figures 4–13 must remain readable in greyscale as well as colour.</p>
+    <p>Every destructive or privileged action is a labelled button next to the row it affects (verify, suspend, accept, decline, generate). Filters sit above directories rather than in modal dialogs, because viva demonstration is faster when the examiner can see the constraint. Empty states tell the operator what to do next (Generate on reports; Verified tab when pending is empty). The shell hides links the role cannot use; the API still enforces the same rule, so a crafted request does not succeed where the menu is empty.</p>
+    <p>Client-side state is kept small. Auth context holds the current user after <code>/api/auth/me</code> (or the login payload). Module pages fetch on mount and re-fetch after mutations. That is enough for v1.0; it is not a Redux application. The important design property is that the browser is not the authority: completeness, verification, application uniqueness and RSVP capacity are computed or constrained on the server.</p>
+
+    <h3>4.5 Use cases</h3>
+    <p>The specification asked for a use-case diagram and six use-case descriptions and left both as items for the development team to insert. This section supplies them for the behaviour FYDP-II actually implements. Actors are the four roles in Table 7. Use cases that the specification named only as future work (live chat, artificial-intelligence matching, bulk import) are omitted.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 760 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Use case diagram">
+        <g font-family="Times New Roman, Times, serif" font-size="12" fill="#111">
+          <rect x="150" y="16" width="430" height="488" fill="#fff" stroke="#222" stroke-width="1.3"/>
+          <text x="365" y="36" text-anchor="middle" font-weight="bold">Alumni Management and Networking System</text>
+          <ellipse cx="280" cy="78" rx="78" ry="22" fill="#fff" stroke="#222"/><text x="280" y="82" text-anchor="middle">Register</text>
+          <ellipse cx="450" cy="78" rx="70" ry="22" fill="#fff" stroke="#222"/><text x="450" y="82" text-anchor="middle">Log in</text>
+          <ellipse cx="300" cy="140" rx="100" ry="22" fill="#fff" stroke="#222"/><text x="300" y="144" text-anchor="middle">Manage profile</text>
+          <ellipse cx="490" cy="140" rx="78" ry="22" fill="#fff" stroke="#222"/><text x="490" y="144" text-anchor="middle">Search directory</text>
+          <ellipse cx="280" cy="202" rx="78" ry="22" fill="#fff" stroke="#222"/><text x="280" y="206" text-anchor="middle">Post job</text>
+          <ellipse cx="450" cy="202" rx="78" ry="22" fill="#fff" stroke="#222"/><text x="450" y="206" text-anchor="middle">Apply to job</text>
+          <ellipse cx="290" cy="264" rx="90" ry="22" fill="#fff" stroke="#222"/><text x="290" y="268" text-anchor="middle">Create event</text>
+          <ellipse cx="470" cy="264" rx="70" ry="22" fill="#fff" stroke="#222"/><text x="470" y="268" text-anchor="middle">RSVP</text>
+          <ellipse cx="300" cy="326" rx="112" ry="22" fill="#fff" stroke="#222"/><text x="300" y="330" text-anchor="middle">Request mentorship</text>
+          <ellipse cx="490" cy="326" rx="100" ry="22" fill="#fff" stroke="#222"/><text x="490" y="330" text-anchor="middle">Decide mentorship</text>
+          <ellipse cx="300" cy="390" rx="90" ry="22" fill="#fff" stroke="#222"/><text x="300" y="394" text-anchor="middle">Verify users</text>
+          <ellipse cx="490" cy="390" rx="100" ry="22" fill="#fff" stroke="#222"/><text x="490" y="394" text-anchor="middle">Generate report</text>
+          <ellipse cx="365" cy="460" rx="110" ry="22" fill="#fff" stroke="#222"/><text x="365" y="464" text-anchor="middle">Read notifications</text>
+          <g stroke="#222" fill="none">
+            <line x1="70" y1="90" x2="202" y2="78"/><line x1="70" y1="90" x2="380" y2="78"/>
+            <line x1="70" y1="200" x2="412" y2="140"/><line x1="70" y1="200" x2="372" y2="202"/>
+            <line x1="70" y1="200" x2="400" y2="264"/><line x1="70" y1="310" x2="188" y2="326"/>
+            <line x1="690" y1="160" x2="400" y2="140"/><line x1="690" y1="160" x2="358" y2="202"/>
+            <line x1="690" y1="160" x2="400" y2="264"/><line x1="690" y1="280" x2="390" y2="326"/>
+            <line x1="690" y1="400" x2="390" y2="390"/><line x1="690" y1="400" x2="380" y2="264"/>
+            <line x1="690" y1="400" x2="390" y2="390"/>
+            <line x1="70" y1="430" x2="390" y2="390"/><line x1="70" y1="430" x2="390" y2="390"/>
+            <line x1="690" y1="480" x2="590" y2="390"/>
+          </g>
+          <text x="36" y="70" text-anchor="middle" font-weight="bold">Student</text>
+          <circle cx="36" cy="88" r="10" fill="#fff" stroke="#222"/><line x1="36" y1="98" x2="36" y2="122" stroke="#222"/><line x1="22" y1="108" x2="50" y2="108" stroke="#222"/><line x1="36" y1="122" x2="24" y2="142" stroke="#222"/><line x1="36" y1="122" x2="48" y2="142" stroke="#222"/>
+          <text x="724" y="140" text-anchor="middle" font-weight="bold">Alumni</text>
+          <circle cx="724" cy="158" r="10" fill="#fff" stroke="#222"/><line x1="724" y1="168" x2="724" y2="192" stroke="#222"/><line x1="710" y1="178" x2="738" y2="178" stroke="#222"/><line x1="724" y1="192" x2="712" y2="212" stroke="#222"/><line x1="724" y1="192" x2="736" y2="212" stroke="#222"/>
+          <text x="36" y="410" text-anchor="middle" font-weight="bold">Admin</text>
+          <circle cx="36" cy="428" r="10" fill="#fff" stroke="#222"/><line x1="36" y1="438" x2="36" y2="462" stroke="#222"/><line x1="22" y1="448" x2="50" y2="448" stroke="#222"/><line x1="36" y1="462" x2="24" y2="482" stroke="#222"/><line x1="36" y1="462" x2="48" y2="482" stroke="#222"/>
+          <text x="724" y="458" text-anchor="middle" font-weight="bold">Viewer</text>
+          <circle cx="724" cy="478" r="10" fill="#fff" stroke="#222"/><line x1="724" y1="488" x2="724" y2="508" stroke="#222"/>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 14 — Use cases for Student, Alumni, Administrator and Accreditation Viewer</p>
+    <p>Figure 14 is the context the six descriptions below refine. Register and log in are shared. Profile management and job posting belong to alumni. Applications, directory search and mentorship requests belong to students. Event creation and user verification belong to the administrator. Report generation belongs to the administrator and the viewer. Notifications are included because recommend-to-department, verification and mentorship each write an in-app row. They are not a separate product.</p>
+
+    <h4>4.5.1 Log in</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 12 — Use case: log in</caption>
+      <tr><td>Use case</td><td>Log in</td></tr>
+      <tr><td>Actors</td><td>Administrator, Alumni, Student, Accreditation Viewer</td></tr>
+      <tr><td>Description</td><td>The user submits an email and password. The server checks the bcrypt hash, refuses suspended and unverified non-admin accounts, and issues a JWT.</td></tr>
+      <tr><td>Preconditions</td><td>An account exists. For every role except administrator, an administrator has set IsVerified. The account is not suspended.</td></tr>
+      <tr><td>Main flow</td><td>1. Open the home page. 2. Enter email and password. 3. The client posts to <code>/api/auth/login</code>. 4. The server compares the password with the stored hash. 5. A JWT (HS256, seven days) is set as an httpOnly cookie and returned in JSON. 6. The shell loads the overview for that role.</td></tr>
+      <tr><td>Postcondition</td><td>The browser holds a session. Protected routes accept the cookie or the Bearer token.</td></tr>
+      <tr><td>Exceptions</td><td>Wrong password returns 401. A suspended account is refused. An unverified non-admin account is refused with 403 on protected routes. Five minutes of repeated attempts are limited by the auth rate limiter.</td></tr>
+    </table>
+
+    <h4>4.5.2 Create or update an alumni profile</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 13 — Use case: create or update a profile</caption>
+      <tr><td>Use case</td><td>Create or update a professional profile</td></tr>
+      <tr><td>Actor</td><td>Alumni (an administrator may also open a profile)</td></tr>
+      <tr><td>Description</td><td>A verified alumnus records company, title, graduation year, industry, skills, LinkedIn URL, privacy flags and the mentor badge. Completeness is recomputed on save.</td></tr>
+      <tr><td>Preconditions</td><td>The user is authenticated as alumni and the account is verified.</td></tr>
+      <tr><td>Main flow</td><td>1. Open My profile. 2. Enter professional details and employment history. 3. Add skills. 4. Set HideContact, HideFromNonBatch and the mentor badge. 5. Save. 6. <code>PUT /api/profiles/me</code> writes Profiles, Profile_Skills and Employment_History.</td></tr>
+      <tr><td>Postcondition</td><td>The directory shows the profile according to the privacy flags. The mentor directory includes the alumnus only when the badge is on.</td></tr>
+      <tr><td>Exceptions</td><td>Missing required profile fields return a validation error. A student reading the profile does not receive a phone number when HideContact is set.</td></tr>
+    </table>
+
+    <h4>4.5.3 Post a job</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 14 — Use case: post a job</caption>
+      <tr><td>Use case</td><td>Post a Referral Hub listing</td></tr>
+      <tr><td>Actor</td><td>Alumni (administrator may also post)</td></tr>
+      <tr><td>Description</td><td>The alumnus publishes a vacancy at the current employer. The listing is stored against that user. Students in a chosen department can be notified.</td></tr>
+      <tr><td>Preconditions</td><td>The alumnus is authenticated and verified. Title, company, description and a LinkedIn job URL are available.</td></tr>
+      <tr><td>Main flow</td><td>1. Open Job posts. 2. Enter title, company, description, location and deadline. 3. Paste a LinkedIn job URL. 4. Optionally tick recommend-to-department and choose a department code. 5. Publish. 6. The API inserts Jobs and, when recommend is set, a notification for each student in that department.</td></tr>
+      <tr><td>Postcondition</td><td>The listing is visible on the Referral Hub and linked to the posting user by PostedByUserID.</td></tr>
+      <tr><td>Exceptions</td><td>A URL that is not a LinkedIn job link is rejected. A student token cannot create a job. A second application by the same student to the same job is rejected by the unique key on Job_Applications.</td></tr>
+    </table>
+
+    <h4>4.5.4 RSVP to an event</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 15 — Use case: RSVP to an event</caption>
+      <tr><td>Use case</td><td>RSVP to a campus event</td></tr>
+      <tr><td>Actors</td><td>Alumni, Student (administrator may also RSVP)</td></tr>
+      <tr><td>Description</td><td>The user marks attendance for an event that an administrator created. Capacity is enforced in the database transaction, not only in the button label.</td></tr>
+      <tr><td>Preconditions</td><td>The user is authenticated. The event exists and the number of rows with RSVPStatus = going is below Capacity.</td></tr>
+      <tr><td>Main flow</td><td>1. Open Events. 2. Select an event. 3. Choose going. 4. The API inserts or updates Event_Participants. 5. The card shows the updated count.</td></tr>
+      <tr><td>Postcondition</td><td>An Event_Participants row exists. The attendance CSV for that event includes the user.</td></tr>
+      <tr><td>Exceptions</td><td>When capacity is reached the API refuses another going row. The user may set status to cancelled, which frees a place. A viewer token cannot RSVP.</td></tr>
+    </table>
+
+    <h4>4.5.5 Request mentorship</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 16 — Use case: request mentorship</caption>
+      <tr><td>Use case</td><td>Request mentorship</td></tr>
+      <tr><td>Actor</td><td>Student. The alumnus continues the case by accepting, declining or completing.</td></tr>
+      <tr><td>Description</td><td>The student chooses an alumnus who is flagged open to mentor and sends a personal statement. The row starts as pending.</td></tr>
+      <tr><td>Preconditions</td><td>The student is authenticated. The alumnus is verified, not suspended, and MentorBadge = 1.</td></tr>
+      <tr><td>Main flow</td><td>1. Open the mentor directory. 2. Filter by department, graduation year or industry. 3. Open a profile. 4. Enter a personal statement. 5. Submit. 6. Mentorships is inserted with Status = pending. 7. The alumnus accepts (active, AcceptedAt set), declines, or later marks completed.</td></tr>
+      <tr><td>Postcondition</td><td>A Mentorships row exists. Session notes can be added only while the status is active. The mentorship report lists the pair.</td></tr>
+      <tr><td>Exceptions</td><td>A request to an alumnus without the badge is not offered. A duplicate pending request returns 409. Decline ends the lifecycle. The viewer cannot accept or request.</td></tr>
+    </table>
+
+    <h4>4.5.6 Generate a report</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 17 — Use case: generate a report</caption>
+      <tr><td>Use case</td><td>Generate an institutional report</td></tr>
+      <tr><td>Actors</td><td>Administrator, Accreditation Viewer</td></tr>
+      <tr><td>Description</td><td>The user produces an employment, mentorship or event extract and downloads it as CSV or PDF.</td></tr>
+      <tr><td>Preconditions</td><td>The user is authenticated as admin or viewer. The database contains the rows to be summarised. An empty table is a valid result, not an error.</td></tr>
+      <tr><td>Main flow</td><td>1. Open Reports. 2. Choose employment, mentorship or events. 3. Optionally set department and graduation-year filters. 4. Click Generate. 5. Download CSV or PDF. PDF is produced on the server with PDFKit.</td></tr>
+      <tr><td>Postcondition</td><td>A file is available to the browser. The on-screen table matches the same query.</td></tr>
+      <tr><td>Exceptions</td><td>A student or alumni token receives 403 on <code>/api/reports</code>. If the first paint is empty, Generate runs the query again. Filters that match nobody return an empty table and still allow download of that empty result.</td></tr>
+    </table>
+
+    <h3>4.6 Activity diagrams</h3>
+    <p>Two activities are drawn in full because they are the paths an examiner will click: sign-in, and the mentorship request. Figure 3 already shows registration, which is the step before the first sign-in. Figure 2 shows the states the mentorship activity writes.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Login activity diagram">
+        <g font-family="Times New Roman, Times, serif" font-size="13" fill="#111">
+          <circle cx="320" cy="22" r="12" fill="#222"/>
+          <line x1="320" y1="34" x2="320" y2="48" stroke="#222"/>
+          <rect x="210" y="48" width="220" height="36" rx="4" fill="#fff" stroke="#222"/><text x="320" y="71" text-anchor="middle">Enter email and password</text>
+          <line x1="320" y1="84" x2="320" y2="102" stroke="#222"/>
+          <polygon points="320,102 400,132 320,162 240,132" fill="#fff" stroke="#222"/>
+          <text x="320" y="136" text-anchor="middle">Password matches?</text>
+          <line x1="400" y1="132" x2="500" y2="132" stroke="#222"/><text x="430" y="124">no</text>
+          <rect x="500" y="114" width="120" height="36" rx="4" fill="#fff" stroke="#222"/><text x="560" y="136" text-anchor="middle">Return 401</text>
+          <line x1="320" y1="162" x2="320" y2="180" stroke="#222"/><text x="332" y="176">yes</text>
+          <polygon points="320,180 410,210 320,240 230,210" fill="#fff" stroke="#222"/>
+          <text x="320" y="214" text-anchor="middle">Suspended or unverified?</text>
+          <line x1="410" y1="210" x2="500" y2="210" stroke="#222"/><text x="430" y="202">yes</text>
+          <rect x="500" y="192" width="120" height="36" rx="4" fill="#fff" stroke="#222"/><text x="560" y="214" text-anchor="middle">Refuse session</text>
+          <line x1="320" y1="240" x2="320" y2="258" stroke="#222"/><text x="332" y="254">no</text>
+          <rect x="210" y="258" width="220" height="36" rx="4" fill="#fff" stroke="#222"/><text x="320" y="281" text-anchor="middle">Issue JWT and set cookie</text>
+          <line x1="320" y1="294" x2="320" y2="312" stroke="#222"/>
+          <rect x="190" y="312" width="260" height="36" rx="4" fill="#fff" stroke="#222"/><text x="320" y="335" text-anchor="middle">Load the role overview</text>
+          <line x1="320" y1="348" x2="320" y2="370" stroke="#222"/>
+          <circle cx="320" cy="384" r="12" fill="#fff" stroke="#222" stroke-width="3"/>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 15 — Activity diagram for user login</p>
+    <p>The login activity has two refusal branches and one success branch. The administrator account is allowed through the unverified check because the seeded administrator is the account that performs verification. Every other role must already be verified. Logout is the inverse: the cookie is cleared and later calls no longer present a token. Password reset is a side path, not part of this figure. It emails a one-hour token through Resend and never tells the caller whether the address exists.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mentorship activity diagram">
+        <g font-family="Times New Roman, Times, serif" font-size="12" fill="#111">
+          <rect x="20" y="20" width="200" height="250" fill="none" stroke="#222"/>
+          <rect x="250" y="20" width="200" height="250" fill="none" stroke="#222"/>
+          <rect x="480" y="20" width="200" height="250" fill="none" stroke="#222"/>
+          <text x="120" y="40" text-anchor="middle" font-weight="bold">Student</text>
+          <text x="350" y="40" text-anchor="middle" font-weight="bold">API</text>
+          <text x="580" y="40" text-anchor="middle" font-weight="bold">Alumni</text>
+          <rect x="40" y="60" width="160" height="32" fill="#fff" stroke="#222"/><text x="120" y="80" text-anchor="middle">Filter mentors</text>
+          <rect x="40" y="110" width="160" height="32" fill="#fff" stroke="#222"/><text x="120" y="130" text-anchor="middle">Send statement</text>
+          <rect x="270" y="110" width="160" height="32" fill="#fff" stroke="#222"/><text x="350" y="130" text-anchor="middle">Insert pending</text>
+          <rect x="500" y="160" width="160" height="32" fill="#fff" stroke="#222"/><text x="580" y="180" text-anchor="middle">Accept or decline</text>
+          <rect x="270" y="210" width="160" height="32" fill="#fff" stroke="#222"/><text x="350" y="230" text-anchor="middle">Set active or declined</text>
+          <line x1="200" y1="126" x2="270" y2="126" stroke="#222"/>
+          <line x1="430" y1="126" x2="580" y2="160" stroke="#222"/>
+          <line x1="500" y1="176" x2="430" y2="226" stroke="#222"/>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 16 — Activity diagram for a mentorship request</p>
+    <p>The mentorship activity crosses three responsibilities. The student never writes the status Active. The alumnus never creates the original request. The API is the only writer of Mentorships. That split is why a crafted browser request from a student token cannot mark a pair completed. Completion and session notes happen after Active and are the same table, so they are not a fourth actor.</p>
+
+    <h3>4.7 Sequence diagram</h3>
+    <p>The specification listed a nine-step mentorship sequence from a React client through a JWT middleware to MySQL. The implemented sequence is the same idea with the stack that was built: the Next.js page, the Express route, the auth middleware, and the InnoDB insert.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mentorship sequence diagram">
+        <g font-family="Times New Roman, Times, serif" font-size="12" fill="#111">
+          <text x="70" y="20" text-anchor="middle" font-weight="bold">Student</text>
+          <text x="230" y="20" text-anchor="middle" font-weight="bold">Next.js</text>
+          <text x="390" y="20" text-anchor="middle" font-weight="bold">Express</text>
+          <text x="550" y="20" text-anchor="middle" font-weight="bold">MySQL</text>
+          <line x1="70" y1="30" x2="70" y2="320" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="230" y1="30" x2="230" y2="320" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="390" y1="30" x2="390" y2="320" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="550" y1="30" x2="550" y2="320" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="70" y1="60" x2="230" y2="60" stroke="#222" marker-end="url(#arr)"/><text x="150" y="54" text-anchor="middle">1. Submit form</text>
+          <line x1="230" y1="100" x2="390" y2="100" stroke="#222"/><text x="310" y="94" text-anchor="middle">2. POST /api/mentorships</text>
+          <line x1="390" y1="140" x2="390" y2="160" stroke="#222"/><text x="400" y="154">3. requireAuth</text>
+          <line x1="390" y1="190" x2="550" y2="190" stroke="#222"/><text x="470" y="184" text-anchor="middle">4. INSERT pending</text>
+          <line x1="550" y1="230" x2="390" y2="230" stroke="#222"/><text x="470" y="224" text-anchor="middle">5. New id</text>
+          <line x1="390" y1="270" x2="230" y2="270" stroke="#222"/><text x="310" y="264" text-anchor="middle">6. 201 Created</text>
+          <line x1="230" y1="305" x2="70" y2="305" stroke="#222"/><text x="150" y="299" text-anchor="middle">7. Show pending</text>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 17 — Sequence diagram for a mentorship request</p>
+    <ol>
+      <li>The student submits the mentor identifier and the personal statement on the mentorship page.</li>
+      <li>The Next.js rewrite forwards <code>POST /api/mentorships</code> to Express on port 4000, with the session cookie.</li>
+      <li><code>requireAuth</code> checks the JWT and requires the student role. A missing or altered token stops the sequence with 401. A viewer or unverified account stops it with 403.</li>
+      <li>The route confirms that the alumnus has the mentor badge, then inserts Mentorships with status pending.</li>
+      <li>MySQL returns the new identifier. A duplicate open request is the 409 branch and does not insert a second row.</li>
+      <li>Express responds 201. The page shows the request as pending.</li>
+      <li>A later sequence, not drawn, is the alumnus calling the accept route. That update sets status to active and AcceptedAt. The student does not take part in that call.</li>
+    </ol>
+
+        <h4>4.7.1 Posting a job</h4>
+    <p>The job sequence is the other path the specification treated as a use case. It is drawn separately from mentorship because the notification fan-out is the step that is easy to get wrong: the notice must go to students of one department, not to every student.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Job posting sequence">
+        <g font-family="Times New Roman, Times, serif" font-size="12" fill="#111">
+          <text x="80" y="18" text-anchor="middle" font-weight="bold">Alumni</text>
+          <text x="250" y="18" text-anchor="middle" font-weight="bold">Next.js</text>
+          <text x="420" y="18" text-anchor="middle" font-weight="bold">Express</text>
+          <text x="590" y="18" text-anchor="middle" font-weight="bold">MySQL</text>
+          <line x1="80" y1="28" x2="80" y2="260" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="250" y1="28" x2="250" y2="260" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="420" y1="28" x2="420" y2="260" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="590" y1="28" x2="590" y2="260" stroke="#222" stroke-dasharray="3 3"/>
+          <line x1="80" y1="55" x2="250" y2="55" stroke="#222"/><text x="165" y="48" text-anchor="middle">1. Publish form</text>
+          <line x1="250" y1="90" x2="420" y2="90" stroke="#222"/><text x="335" y="84" text-anchor="middle">2. POST /api/jobs</text>
+          <line x1="420" y1="125" x2="590" y2="125" stroke="#222"/><text x="505" y="119" text-anchor="middle">3. Insert Jobs</text>
+          <line x1="420" y1="165" x2="590" y2="165" stroke="#222"/><text x="505" y="159" text-anchor="middle">4. Notify department</text>
+          <line x1="420" y1="210" x2="250" y2="210" stroke="#222"/><text x="335" y="204" text-anchor="middle">5. 201 Created</text>
+          <line x1="250" y1="245" x2="80" y2="245" stroke="#222"/><text x="165" y="239" text-anchor="middle">6. Listing visible</text>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 20 — Sequence diagram for posting a job with a department recommendation</p>
+    <p>Step 3 rejects the body when the LinkedIn job URL fails validation, and then nothing is inserted. Step 4 runs only when recommend-to-department is set. The students who receive the row are those whose department code matches. The posting alumnus does not receive a copy of their own notice. A student later applies with a different request, POST of an application, which is refused when the unique pair already exists.</p>
+
+    <h4>4.7.2 RSVP activity</h4>
+    <div class="diagram">
+      <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RSVP activity">
+        <g font-family="Times New Roman, Times, serif" font-size="13" fill="#111">
+          <rect x="200" y="16" width="220" height="34" rx="4" fill="#fff" stroke="#222"/><text x="310" y="38" text-anchor="middle">Open the event</text>
+          <polygon points="310,70 400,100 310,130 220,100" fill="#fff" stroke="#222"/>
+          <text x="310" y="104" text-anchor="middle">Places left?</text>
+          <rect x="450" y="82" width="160" height="34" rx="4" fill="#fff" stroke="#222"/><text x="530" y="104" text-anchor="middle">Refuse RSVP</text>
+          <rect x="190" y="150" width="240" height="34" rx="4" fill="#fff" stroke="#222"/><text x="310" y="172" text-anchor="middle">Write RSVPStatus = going</text>
+          <rect x="170" y="200" width="280" height="34" rx="4" fill="#fff" stroke="#222"/><text x="310" y="222" text-anchor="middle">Attendance CSV includes the user</text>
+          <line x1="310" y1="50" x2="310" y2="70" stroke="#222"/>
+          <line x1="400" y1="100" x2="450" y2="100" stroke="#222"/><text x="418" y="92">no</text>
+          <line x1="310" y1="130" x2="310" y2="150" stroke="#222"/><text x="322" y="146">yes</text>
+          <line x1="310" y1="184" x2="310" y2="200" stroke="#222"/>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 21 — Activity diagram for an event RSVP</p>
+    <p>Places left means the number of going rows is below Capacity. Cancelled rows are not places. The specification also allowed a waiting list when an event is full. Version 1.0 does not keep a waiting list. The refusal is the whole exception. An administrator can raise Capacity on the event and the next RSVP then succeeds. That is a data change, not a second queue.</p>
+
+    <h3>4.8 Context diagram</h3>
+    <p>The level-0 data-flow diagram treats the portal as one process. External entities are the four actors and the university sheet, which is outside the system of record. The sheet sends a registration number match at sign-up and does not receive profile or job data back.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Level 0 data flow diagram">
+        <g font-family="Times New Roman, Times, serif" font-size="12" fill="#111">
+          <rect x="250" y="120" width="220" height="110" rx="40" fill="#fff" stroke="#222" stroke-width="1.4"/>
+          <text x="360" y="165" text-anchor="middle" font-weight="bold">AMNS</text>
+          <text x="360" y="184" text-anchor="middle">profiles, jobs, events,</text>
+          <text x="360" y="202" text-anchor="middle">mentorships, reports</text>
+          <rect x="20" y="30" width="120" height="40" fill="#fff" stroke="#222"/><text x="80" y="55" text-anchor="middle">Student</text>
+          <rect x="20" y="250" width="120" height="40" fill="#fff" stroke="#222"/><text x="80" y="275" text-anchor="middle">Alumni</text>
+          <rect x="560" y="30" width="140" height="40" fill="#fff" stroke="#222"/><text x="630" y="55" text-anchor="middle">Administrator</text>
+          <rect x="540" y="250" width="160" height="40" fill="#fff" stroke="#222"/><text x="620" y="275" text-anchor="middle">Accreditation viewer</text>
+          <rect x="280" y="300" width="160" height="40" fill="#fff" stroke="#222"/><text x="360" y="325" text-anchor="middle">University sheet</text>
+          <line x1="140" y1="50" x2="270" y2="140" stroke="#222"/>
+          <line x1="140" y1="270" x2="270" y2="210" stroke="#222"/>
+          <line x1="560" y1="50" x2="450" y2="140" stroke="#222"/>
+          <line x1="560" y1="270" x2="450" y2="210" stroke="#222"/>
+          <line x1="360" y1="300" x2="360" y2="230" stroke="#222"/>
+          <text x="175" y="90">applications, RSVP, requests</text>
+          <text x="150" y="250">jobs, profile, decisions</text>
+          <text x="470" y="100">verify, events</text>
+          <text x="470" y="250">CSV / PDF</text>
+          <text x="368" y="270">name, email, role</text>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 18 — Context diagram (data-flow diagram, level 0)</p>
+    <p>Inputs that cross the boundary are registration lookups, profile edits, job posts and applications, event RSVPs, and mentorship statements. Outputs are verified directory cards, listings, confirmation of RSVP and mentorship status, in-app notifications, and the three report files. Passwords cross the boundary once and are not an output. The accreditation viewer receives files and does not send operational data other than filter values.</p>
+
+    <h3>4.9 Entity-relationship diagram</h3>
+    <p>Figure 19 is the logical model implemented in <code>mysql/init.sql</code>. Crow’s-foot labels are written in words so the figure remains readable in print. Every foreign key uses <code>ON DELETE CASCADE</code>. Role, application status, RSVP status and mentorship status are MySQL enumerations, so a value outside the lists in Section 4.3 cannot be stored.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 740 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entity relationship diagram">
+        <g font-family="Times New Roman, Times, serif" font-size="11" fill="#111">
+          <rect x="290" y="16" width="150" height="36" fill="#fff" stroke="#222"/><text x="365" y="38" text-anchor="middle" font-weight="bold">Users</text>
+          <rect x="40" y="110" width="150" height="36" fill="#fff" stroke="#222"/><text x="115" y="132" text-anchor="middle" font-weight="bold">Profiles</text>
+          <rect x="40" y="200" width="150" height="32" fill="#fff" stroke="#222"/><text x="115" y="220" text-anchor="middle">Employment_History</text>
+          <rect x="40" y="280" width="150" height="32" fill="#fff" stroke="#222"/><text x="115" y="300" text-anchor="middle">Profile_Skills</text>
+          <rect x="230" y="280" width="110" height="32" fill="#fff" stroke="#222"/><text x="285" y="300" text-anchor="middle">Skills</text>
+          <rect x="520" y="110" width="150" height="36" fill="#fff" stroke="#222"/><text x="595" y="132" text-anchor="middle" font-weight="bold">Jobs</text>
+          <rect x="520" y="190" width="170" height="32" fill="#fff" stroke="#222"/><text x="605" y="210" text-anchor="middle">Job_Applications</text>
+          <rect x="300" y="120" width="140" height="32" fill="#fff" stroke="#222"/><text x="370" y="140" text-anchor="middle">Notifications</text>
+          <rect x="250" y="200" width="140" height="32" fill="#fff" stroke="#222"/><text x="320" y="220" text-anchor="middle">Mentorships</text>
+          <rect x="250" y="360" width="170" height="32" fill="#fff" stroke="#222"/><text x="335" y="380" text-anchor="middle">Mentorship_Sessions</text>
+          <rect x="500" y="280" width="140" height="32" fill="#fff" stroke="#222"/><text x="570" y="300" text-anchor="middle">Events</text>
+          <rect x="500" y="360" width="180" height="32" fill="#fff" stroke="#222"/><text x="590" y="380" text-anchor="middle">Event_Participants</text>
+          <rect x="560" y="16" width="140" height="32" fill="#fff" stroke="#222"/><text x="630" y="36" text-anchor="middle">Departments</text>
+          <g stroke="#222" fill="none">
+            <line x1="320" y1="52" x2="150" y2="110"/>
+            <line x1="115" y1="146" x2="115" y2="200"/>
+            <line x1="115" y1="146" x2="115" y2="280"/>
+            <line x1="190" y1="296" x2="230" y2="296"/>
+            <line x1="400" y1="52" x2="560" y2="110"/>
+            <line x1="595" y1="146" x2="595" y2="190"/>
+            <line x1="365" y1="52" x2="365" y2="120"/>
+            <line x1="340" y1="52" x2="300" y2="200"/>
+            <line x1="320" y1="232" x2="320" y2="360"/>
+            <line x1="430" y1="52" x2="540" y2="280"/>
+            <line x1="570" y1="312" x2="570" y2="360"/>
+          </g>
+          <text x="200" y="90">1 — 1</text>
+          <text x="470" y="80">1 — many jobs</text>
+          <text x="300" y="250">1 — many sessions</text>
+          <text x="620" y="250">1 — many RSVPs</text>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Figure 19 — Entity-relationship diagram of the ampns schema</p>
+    <p>Users is the centre. Profiles is one-to-one. Skills is many-to-many through Profile_Skills. Jobs and Events are one-to-many from the user who created them. Job_Applications and Event_Participants are the junction rows that stop a double apply or a double RSVP. Mentorships links two users, alumnus and student, and Mentorship_Sessions hangs off that pair. Departments is a catalogue. User rows store the department code as text so that filters do not require a join on every directory request; the catalogue still controls the labels shown as 01-CS and the rest. Notifications point at one user. The specification’s table list is the same set, with Employment_History, Mentorship_Sessions and Mentorship_Requests added because the implemented profile timeline, session notes and open request board needed them.</p>
+
+    <h3>4.10 What this chapter takes from the specification</h3>
+    <p>The FYDP-I document is the requirements baseline. This chapter uses its actors, its functional themes, its use-case names, its non-functional qualities, and its statement of what version 1.0 will not do. It does not copy the document. Three kinds of specification text are deliberately left out.</p>
+    <ul>
+      <li>The PHP and Laravel option, React Router, Axios and XAMPP-as-the-API-host are alternatives the specification allowed. Section 3.2 records the TypeScript choice. They are not drawn as the architecture.</li>
+      <li>Placeholder captions (“diagram to be inserted”, “screenshots to be inserted”) are replaced by Figures 1 to 3 and 14 to 19 and by the screenshots in Chapter 5.</li>
+      <li>Numeric targets that were not measured — a two-second response under 100 concurrent users, a Lighthouse score, a 99 percent uptime figure, and a System Usability Scale average — stay in the specification as targets. They are not reported as results. The controls that were built (bcrypt cost 12, JWT HS256, parameterized queries, rate limits, role checks, responsive layout below 960 px) are the non-functional evidence in Table 6 and in Section 5.2.</li>
+    </ul>
+  </section>

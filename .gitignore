@@ -3,7 +3,8 @@ node_modules/
 dist/
 *.log
 .env
-.env.local
+.env.*
+!.env.example
 apps/web/.next/
 apps/web/out/
 apps/api/dist/
@@ -12,3 +13,11 @@ mysql_data/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Local secrets / scratch (never publish)
+apps/api/.env
+apps/web/.env.local
+
+# Optional live DB dump and university sheet scrapes (may contain PII)
+docs/FYDP-II/downloads/ampns-live-dump.sql
+docs/FYDP-II/downloads/sheet-extract/

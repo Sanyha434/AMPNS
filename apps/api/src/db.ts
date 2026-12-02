@@ -40,15 +40,22 @@ export async function ensureSchema() {
   });
   await conn.query(sql);
   await conn.query(`USE \`${config.mysql.database}\``);
-  await conn.query(`
-    ALTER TABLE Users
-      ADD COLUMN IF NOT EXISTS PasswordResetTokenHash VARCHAR(255) DEFAULT NULL,
-      ADD COLUMN IF NOT EXISTS PasswordResetExpiresAt DATETIME DEFAULT NULL
-  `);
-  await conn.query(`
-    ALTER TABLE Jobs
-      ADD COLUMN IF NOT EXISTS LinkedInJobUrl VARCHAR(500) DEFAULT NULL
-  `);
+
+  // MySQL 8 does not support ADD COLUMN IF NOT EXISTS (MariaDB does).
+  async function addColumnIfMissing(table: string, column: string, definition: string) {
+    const [rows] = await conn.query<mysql.RowDataPacket[]>(
+      `SELECT 1 AS ok FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1`,
+      [config.mysql.database, table, column],
+    );
+    if (!rows.length) {
+      await conn.query(`ALTER TABLE \`${table}\` ADD COLUMN ${column} ${definition}`);
+    }
+  }
+
+  await addColumnIfMissing("Users", "PasswordResetTokenHash", "VARCHAR(255) DEFAULT NULL");
+  await addColumnIfMissing("Users", "PasswordResetExpiresAt", "DATETIME DEFAULT NULL");
+  await addColumnIfMissing("Jobs", "LinkedInJobUrl", "VARCHAR(500) DEFAULT NULL");
   try {
     await conn.query("ALTER TABLE Users MODIFY COLUMN Role ENUM('admin', 'alumni', 'student', 'viewer') NOT NULL");
   } catch (err) {

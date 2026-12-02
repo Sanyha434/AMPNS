@@ -1,0 +1,540 @@
+  <section class="chapter-block">
+    <h2 class="chapter">5. Results and Discussion</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter presents the running portal and the test cases used to judge it. The screenshots are taken from the seeded system on the demonstration machine. The test cases use the identifiers from the Software Requirements Specification and the steps encoded in the automated suite. Results are stated only for checks that the suite or a manual procedure actually performs. Load-test scores and usability-scale averages named as future measurements in the specification are not reported, because they were not collected.</p>
+    <h3>5.1 The Completed System</h3>
+    <p>This section presents the running Alumni Management and Networking System as captured from <code>http://127.0.0.1:3000</code> using the seeded database. The screenshots are the primary evidence that FYDP-II is not a paper design. Each figure is followed by a short interpretation of what the screen demonstrates against the objectives in Section 1.3. Demo passwords in the viva environment are the seeded value documented in Appendix 8.2; they are demonstration credentials, not production secrets.</p>
+    <p>A seeded administrator session shows 103 verified alumni, 53 students, 22 open referrals and three active mentorships, with alumni distributed across 01-CS through 07-MATH. Portal URL: http://127.0.0.1:3000/ &nbsp; API health: http://127.0.0.1:4000/api/health</p>
+
+    <p>Figure 4 is the public home page. The left column states the product in institutional language; the right column is the sign-in form. Demo role chips fill the email field so that an examiner can switch among Admin, Alumni, Student and Viewer without typing. Successful login stores the JWT and routes to <code>/dashboard</code>. Unverified or suspended accounts never reach the shell.</p>
+    <figure class="shot">
+      <img src="{{FIG4}}" alt="Public home page and sign-in" />
+      <figcaption>Figure 4: Public home page and sign-in</figcaption>
+    </figure>
+
+    <p>Figure 5 is registration. The user enters a university registration number and a password. The client calls lookup, shows the official name and email returned from the sheet, and submits only if the number exists. No administrator account can be created here. After submit, the message states that an administrator must verify the University ID before sign-in. That is FR-1 as implemented, not a mock form.</p>
+    <figure class="shot">
+      <img src="{{FIG5}}" alt="Registration page" />
+      <figcaption>Figure 5: Registration page</figcaption>
+    </figure>
+
+    <p>Figure 6 is the administrator dashboard after login. Stat cards report pending verifications, verified alumni, students, open referrals, active mentorships and upcoming events. The “Alumni by department” chart uses the coded catalogue (01-CS, 02-IT, 03-SE, 04-EE, 05-BA, 06-ENG, 07-MATH). The right-hand administration list is a shortcut to verify users, departments, jobs, mentorship, events and reports. This screen is the operational proof that seed data loaded and that <code>GET /api/dashboard</code> is authorised for the admin role.</p>
+    <figure class="shot">
+      <img src="{{FIG6}}" alt="Admin dashboard" />
+      <figcaption>Figure 6: Admin dashboard</figcaption>
+    </figure>
+
+    <p>Figure 7 is Verify users. Tabs filter pending, verified, suspended and all non-admin accounts. Each row shows name, email, University ID, department, role and actions (verify, suspend, change role). When the pending queue is empty after seed verification, the Verified tab still shows the working list used in this figure. This is the human step that follows sheet lookup and is the control that keeps fake alumni out of the directory.</p>
+    <figure class="shot">
+      <img src="{{FIG7}}" alt="Verify users" />
+      <figcaption>Figure 7: Verify users and assign roles</figcaption>
+    </figure>
+
+    <p>Figure 8 is the alumni directory. Cards show verified graduates with company, title and department. Filters narrow the set by department, industry, graduation year and mentor status. Opening a card is the starting point for Get in Touch or a mentorship request. Students see the directory inside the same shell as jobs and events, which is the difference from sending them to LinkedIn.</p>
+    <figure class="shot">
+      <img src="{{FIG8}}" alt="Alumni directory" />
+      <figcaption>Figure 8: Alumni directory</figcaption>
+    </figure>
+
+    <p>Figure 9 is the profile builder. Alumni edit employment, skills, LinkedIn URL, privacy and the open-to-mentor badge. Completeness is shown as a percentage. Employment history rows feed the accreditation employment report. Privacy flags are enforced on the API, not only hidden in CSS, as TC-PROF-02 checks.</p>
+    <figure class="shot">
+      <img src="{{FIG9}}" alt="Profile builder" />
+      <figcaption>Figure 9: Profile builder</figcaption>
+    </figure>
+
+    <p>Figure 10 is the Referral Hub. Listings include title, company, department target, application count and a LinkedIn job URL. Alumni create posts; students apply with a cover note. Recommend-to-department writes an in-app notification. This screen is FR-6: jobs are not an administrator-typed notice board.</p>
+    <figure class="shot">
+      <img src="{{FIG10}}" alt="Referral Hub" />
+      <figcaption>Figure 10: Referral Hub job listings</figcaption>
+    </figure>
+
+    <p>Figure 11 is the campus events calendar. Each event shows date, venue, department, capacity and RSVP control. Administrators create and edit; students and alumni mark going until capacity is reached. Attendance CSV is exported from the event record, not from a side spreadsheet.</p>
+    <figure class="shot">
+      <img src="{{FIG11}}" alt="Campus events" />
+      <figcaption>Figure 11: Campus events calendar</figcaption>
+    </figure>
+
+    <p>Figure 12 is mentorship. Students see their requests; alumni see incoming statements and can accept, decline or complete. Session notes attach to an active pair. The status column is the lifecycle in Figure 2 made visible. Three active mentorships on the dashboard correspond to rows in this module.</p>
+    <figure class="shot">
+      <img src="{{FIG12}}" alt="Mentorship requests" />
+      <figcaption>Figure 12: Mentorship requests</figcaption>
+    </figure>
+
+    <p>Figure 13 is institutional reports. The Accreditation Viewer and the Administrator generate employment, mentorship and event extracts, then download CSV or PDF. If the table is empty on first paint, Generate re-runs the query against the live database. This is FR-10: the review pack is a button, not a reconstructed spreadsheet.</p>
+    <figure class="shot">
+      <img src="{{FIG13}}" alt="Institutional reports" />
+      <figcaption>Figure 13: Institutional reports</figcaption>
+    </figure>
+
+    <h3>5.2 Testing Results</h3>
+    <p>The automated suite in Table 5 is the executable form of the SRS. It is run with the API listening on port 4000 and the database seeded. A pass prints one line per identifier. The suite does not replace examiner exploration of Figures 4–13; it guarantees that the happy path and the principal negative paths still hold after packaging onto the USB.</p>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 5 — Automated test cases (<code>npm run test:srs</code>)</caption>
+      <tr><th>ID</th><th>Check</th><th>Expected</th></tr>
+      <tr><td>TC-AUTH-01</td><td>Verified alumni login</td><td>HTTP 200 and JWT</td></tr>
+      <tr><td>TC-AUTH-02</td><td>Wrong password</td><td>HTTP 401</td></tr>
+      <tr><td>TC-AUTH-03</td><td>Student lists admin users</td><td>HTTP 403</td></tr>
+      <tr><td>TC-AUTH-04</td><td>Admin lists users</td><td>HTTP 200 and array</td></tr>
+      <tr><td>TC-RBAC-01</td><td>Student patches a role</td><td>HTTP 403</td></tr>
+      <tr><td>TC-PROF-01</td><td>Alumni saves profile</td><td>HTTP 200 with profile</td></tr>
+      <tr><td>TC-PROF-02</td><td>Student reads hidden contact</td><td>Phone not exposed</td></tr>
+      <tr><td>TC-JOB-01</td><td>Alumni posts a job</td><td>HTTP 201</td></tr>
+      <tr><td>TC-JOB-02</td><td>Recommend-to-department</td><td>Student notification created</td></tr>
+      <tr><td>TC-EVT-01</td><td>Admin creates event</td><td>HTTP 201</td></tr>
+      <tr><td>TC-EVT-02</td><td>Student RSVP</td><td>HTTP 200</td></tr>
+      <tr><td>TC-MENT-01</td><td>Student requests mentor</td><td>HTTP 201 or already-pending 409</td></tr>
+      <tr><td>TC-MENT-02</td><td>Alumni accepts</td><td>Status active (or already active)</td></tr>
+      <tr><td>TC-RPT-01</td><td>Dashboard totals</td><td>Numeric alumni count</td></tr>
+    </table>
+    <p>Manual checks confirmed: forgot-password does not reveal whether an email exists; LinkedIn URLs that are not job links are rejected; capacity blocks extra RSVPs; pending users cannot open <code>/alumni</code>; viewers can open reports and cannot open job-create. Responsive layout remains usable below 960 px because the shell stacks navigation. The cases below are the specification’s Section 6.2 set, written with the preconditions and steps of the running API. A case is not marked with a fabricated pass. The executable form is <code>npm run test:srs</code>.</p>
+
+    <h4>5.2.1 TC-AUTH-01 Verified alumni login</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 18 — TC-AUTH-01</caption>
+      <tr><td>Objective</td><td>A verified alumni account receives a JWT.</td></tr>
+      <tr><td>Preconditions</td><td>API on port 4000. Seeded user <code>alumni@usp.edu.pk</code> with password <code>Password123!</code>, verified and not suspended.</td></tr>
+      <tr><td>Steps</td><td>1. POST <code>/api/auth/login</code> with that email and password. 2. Read the HTTP status and the token field.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200 and a non-empty token. The suite records this as TC-AUTH-01.</td></tr>
+      <tr><td>Related use case</td><td>Table 12, main flow.</td></tr>
+    </table>
+    <h4>5.2.2 TC-AUTH-02 Wrong password</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 19 — TC-AUTH-02</caption>
+      <tr><td>Objective</td><td>A bad password does not create a session.</td></tr>
+      <tr><td>Preconditions</td><td>The alumni account in TC-AUTH-01 exists.</td></tr>
+      <tr><td>Steps</td><td>1. POST <code>/api/auth/login</code> with the alumni email and the password <code>wrong-password</code>.</td></tr>
+      <tr><td>Expected</td><td>HTTP 401. No token is stored by the client.</td></tr>
+      <tr><td>Related use case</td><td>Table 12, exception branch.</td></tr>
+    </table>
+    <h4>5.2.3 TC-AUTH-03 Student cannot list admin users</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 20 — TC-AUTH-03</caption>
+      <tr><td>Objective</td><td>Role checks apply on the API, not only in the sidebar.</td></tr>
+      <tr><td>Preconditions</td><td>Seeded <code>student@usp.edu.pk</code> can log in.</td></tr>
+      <tr><td>Steps</td><td>1. Log in as the student. 2. GET <code>/api/admin/users</code> with that token.</td></tr>
+      <tr><td>Expected</td><td>HTTP 403.</td></tr>
+      <tr><td>Related use case</td><td>Table 7 denies verify/suspend to students.</td></tr>
+    </table>
+    <h4>5.2.4 TC-AUTH-04 Administrator lists users</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 21 — TC-AUTH-04</caption>
+      <tr><td>Objective</td><td>The same route succeeds for the administrator.</td></tr>
+      <tr><td>Preconditions</td><td><code>admin@usp.edu.pk</code> can log in.</td></tr>
+      <tr><td>Steps</td><td>1. Log in as admin. 2. GET <code>/api/admin/users?status=all</code>.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200 and an array of users.</td></tr>
+      <tr><td>Related use case</td><td>Verify users, Figure 7.</td></tr>
+    </table>
+    <h4>5.2.5 TC-RBAC-01 Student cannot change a role</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 22 — TC-RBAC-01</caption>
+      <tr><td>Objective</td><td>A student token cannot patch another account’s role.</td></tr>
+      <tr><td>Preconditions</td><td>A student token and any non-admin user id.</td></tr>
+      <tr><td>Steps</td><td>1. PATCH <code>/api/admin/users/:id/role</code> with the student token.</td></tr>
+      <tr><td>Expected</td><td>HTTP 403. The stored role is unchanged.</td></tr>
+      <tr><td>Related use case</td><td>Table 7.</td></tr>
+    </table>
+    <h4>5.2.6 TC-PROF-01 Alumni saves a profile</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 23 — TC-PROF-01</caption>
+      <tr><td>Objective</td><td>A verified alumnus can write the professional profile.</td></tr>
+      <tr><td>Preconditions</td><td>Alumni token from TC-AUTH-01.</td></tr>
+      <tr><td>Steps</td><td>1. PUT <code>/api/profiles/me</code> with company, title, industry, graduation year and a skill list.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200 and a profile object. Completeness is an integer.</td></tr>
+      <tr><td>Related use case</td><td>Table 13.</td></tr>
+    </table>
+    <h4>5.2.7 TC-PROF-02 Privacy hides contact</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 24 — TC-PROF-02</caption>
+      <tr><td>Objective</td><td>HideContact is enforced by the API.</td></tr>
+      <tr><td>Preconditions</td><td>The alumni profile has a phone and HideContact set. A student token exists.</td></tr>
+      <tr><td>Steps</td><td>1. As the student, GET the alumni profile by id.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200. The phone is null or marked hidden. The student still sees the public professional fields.</td></tr>
+      <tr><td>Related use case</td><td>Table 13, exception row.</td></tr>
+    </table>
+    <h4>5.2.8 TC-JOB-01 Alumni posts a job</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 25 — TC-JOB-01</caption>
+      <tr><td>Objective</td><td>A Referral Hub post is created by an alumnus, not only by an administrator.</td></tr>
+      <tr><td>Preconditions</td><td>Alumni token. A valid LinkedIn job URL.</td></tr>
+      <tr><td>Steps</td><td>1. POST <code>/api/jobs</code> with title, company, description and the LinkedIn URL.</td></tr>
+      <tr><td>Expected</td><td>HTTP 201. The new id is stored with PostedByUserID equal to that alumnus.</td></tr>
+      <tr><td>Related use case</td><td>Table 14.</td></tr>
+    </table>
+    <h4>5.2.9 TC-JOB-02 Recommend notifies the department</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 26 — TC-JOB-02</caption>
+      <tr><td>Objective</td><td>Recommend-to-department writes an in-app notification for a student in that department.</td></tr>
+      <tr><td>Preconditions</td><td>A student exists in the target department. Alumni token.</td></tr>
+      <tr><td>Steps</td><td>1. POST a job with recommend set and the student’s department. 2. Log in as that student. 3. GET the notification list.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200 on the list, and at least one item that refers to the new job.</td></tr>
+      <tr><td>Related use case</td><td>Table 14, step 6 of the main flow.</td></tr>
+    </table>
+    <h4>5.2.10 TC-EVT-01 Administrator creates an event</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 27 — TC-EVT-01</caption>
+      <tr><td>Objective</td><td>An event becomes visible on the calendar.</td></tr>
+      <tr><td>Preconditions</td><td>Administrator token.</td></tr>
+      <tr><td>Steps</td><td>1. POST <code>/api/events</code> with title, description, a future date, department, capacity and venue.</td></tr>
+      <tr><td>Expected</td><td>HTTP 201. A later GET of events includes the title.</td></tr>
+      <tr><td>Related use case</td><td>Figure 11 and the event row of Table 7.</td></tr>
+    </table>
+    <h4>5.2.11 TC-EVT-02 Student RSVP</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 28 — TC-EVT-02</caption>
+      <tr><td>Objective</td><td>RSVP writes Event_Participants.</td></tr>
+      <tr><td>Preconditions</td><td>The event from TC-EVT-01 has spare capacity. Student token.</td></tr>
+      <tr><td>Steps</td><td>1. POST the RSVP route for that event as the student, status going.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200. A second going row for the same pair is an update, not a duplicate primary key.</td></tr>
+      <tr><td>Related use case</td><td>Table 15.</td></tr>
+    </table>
+    <h4>5.2.12 TC-MENT-01 Student requests a mentor</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 29 — TC-MENT-01</caption>
+      <tr><td>Objective</td><td>A student can open a mentorship with an alumnus who is open to mentor.</td></tr>
+      <tr><td>Preconditions</td><td>Student token. Alumni account with MentorBadge set.</td></tr>
+      <tr><td>Steps</td><td>1. POST <code>/api/mentorships</code> with the alumni id and a personal statement.</td></tr>
+      <tr><td>Expected</td><td>HTTP 201, or HTTP 409 if a request is already pending. Both are accepted by the suite because a second run must not fail on its own data.</td></tr>
+      <tr><td>Related use case</td><td>Table 16.</td></tr>
+    </table>
+    <h4>5.2.13 TC-MENT-02 Alumni accepts</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 30 — TC-MENT-02</caption>
+      <tr><td>Objective</td><td>Accept sets Mentorships.Status to active.</td></tr>
+      <tr><td>Preconditions</td><td>A pending row from TC-MENT-01, or an already active row from an earlier run. Alumni token.</td></tr>
+      <tr><td>Steps</td><td>1. POST the accept route for that mentorship as the alumnus.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200 and status active, or HTTP 400 when the row is already active. The suite treats the already-active case as success so the check is repeatable.</td></tr>
+      <tr><td>Related use case</td><td>Table 16 and Figure 2.</td></tr>
+    </table>
+    <h4>5.2.14 TC-RPT-01 Dashboard totals</h4>
+    <table class="uc keep">
+      <caption class="caption" style="caption-side:bottom;">Table 31 — TC-RPT-01</caption>
+      <tr><td>Objective</td><td>The overview reports a numeric alumni count.</td></tr>
+      <tr><td>Preconditions</td><td>Administrator token. Seeded alumni rows.</td></tr>
+      <tr><td>Steps</td><td>1. GET <code>/api/dashboard</code>.</td></tr>
+      <tr><td>Expected</td><td>HTTP 200 and <code>totals.alumni</code> is a number. On the Chapter 5 database that number is 103.</td></tr>
+      <tr><td>Related use case</td><td>Table 17 and Figure 6. The viewer path for file download is the manual check TP-5, not this identifier.</td></tr>
+    </table>
+    <p>Non-functional checks that the specification listed as security tests are present as design rules rather than as a separate paid exercise. Every query in the route files uses <code>mysql2</code> placeholders. <code>requireAuth</code> verifies the HS256 signature and returns 401 for a tampered token. The layout was checked below 960 px in Chrome device mode. Apache JMeter runs at 50, 100 and 200 users, and a System Usability Scale study, are named in the specification and were not executed for this submission. They are not given invented scores.</p>
+
+    <h3>5.3 Discussion</h3>
+    <p>Objectives in Section 1.3 are met in v1.0. FR-1 through FR-10 have a route, a screen, and at least one automated or manual check. The main design choice versus the June SRS is Next.js 15 + Express + TypeScript instead of a Laravel/XAMPP PHP API. That choice does not change MySQL, JWT, bcrypt, or the requirement identifiers. It does change maintainability: one language owns both validation and UI types.</p>
+    <p>Results on the seeded instance (103 alumni, 53 students, 22 referrals, 3 mentorships) are demonstration data, not a claim about the live USP alumni population. The sheet lookup is the path by which real registration numbers would enter after viva. The limitation is deliberate: FYDP-II must be demonstrable offline with Docker or XAMPP, so the seed exists even when the sheet is unreachable; register still fails closed if lookup cannot find a number.</p>
+    <p>Remaining gaps match the SRS: no native application, no live chat, no AI matching, no LMS sync, no bulk CSV import, no Urdu UI. Those are future work in Section 6.3. Performance was not load-tested with JMeter; the 300-request API ceiling and the 20-attempt auth ceiling are protective, not throughput claims. Security is “defensive for a departmental portal”, not a paid penetration test.</p>
+    <p>Compared with the PHP directories in Chapter 2, the submitted system is harder to spoof (sheet + verify), more useful on a second visit (jobs, events, mentorship) and more useful to an accreditation office (CSV/PDF). Compared with Almabase or Salesforce, it is smaller, local, and aligned with a USP registration number. That is the intended niche, not a commercial deficiency.</p>
+    <h4>5.3.1 Limitations of the evaluation</h4>
+    <p>The evaluation in this chapter has three honest limits. First, screenshots and seeded totals demonstrate a working build; they do not demonstrate adoption by the live USP alumni population. A production rollout would still need the sheet kept current, an administrator assigned to the verify queue, and a privacy notice. Second, the automated suite covers the SRS identifiers that are easy to assert over HTTP; it does not click every Next.js control. Manual procedures in Section 3.4.3 close part of that gap. Third, no independent penetration test was commissioned. Parameterized SQL, bcrypt, JWT, rate limits and RBAC are the controls that were implemented; they should be described as such, not as a certificate.</p>
+    <p>Those limits do not weaken the FYDP-II claim. The notice asked for a running system, a schema, a dataset, a report and a USB guide. Figures 4–13, Table 5 and Appendix 8.5 are the evidence that those deliverables exist on this machine at <code>127.0.0.1:3000</code> and <code>127.0.0.1:4000</code>.</p>
+
+  
+<h3>5.4 One path through the seeded system</h3>
+    <p>The screenshots in Section 5.1 are separate modules. This section follows one student and one alumnus through those modules in order, using only the seeded accounts and the rules already stated. It is the same story as the ten-minute viva in Section 11.4.1, written so that a reader who is not at the keyboard can still see which rule fires at each step.</p>
+    <p>The student account is <code>student@usp.edu.pk</code>. The alumnus is <code>alumni@usp.edu.pk</code>. Both are already verified. The password for the demonstration is the seeded value in Table 8. A third account, <code>pending@usp.edu.pk</code>, exists so that the refusal branch can be shown once. It is not the account that walks the rest of the path.</p>
+    <p>The student opens the home page and signs in. The API accepts the password, finds the account verified and not suspended, and returns a token. The shell shows student links. Verify users, Departments and Reports are absent. That absence is FR-AUTH-03 on the screen. The overview cards are the student’s own counts, not the administrator’s 103 alumni.</p>
+    <p>The student opens the directory and filters to alumni who are open to mentor. The list is a query, not a static page: MentorBadge must be 1, IsVerified must be 1, and IsSuspended must be 0. Opening a card shows company and title. If that alumnus saved HideContact, the phone is not in the response. The student copies nothing into a spreadsheet. The record stays in MySQL.</p>
+    <p>The student opens Job posts. A listing posted by the alumnus shows the title, the company and the LinkedIn job URL. The student submits one cover note. Job_Applications gains one row with status applied. Submitting the form again does not add a second row. The student then opens Notifications. If the alumnus ticked recommend-to-department for the student’s department, a row is there. If the alumnus did not tick it, the inbox does not invent one. Both outcomes are correct.</p>
+    <p>The student opens Mentorship, chooses the alumnus, and writes a personal statement about interview practice. Mentorships gains a row with status pending. The student cannot set that status to active. The button is not on this account, and the route would reject the token if it were called.</p>
+    <p>The student signs out. The alumnus signs in. My profile shows completeness and the mentor badge that made the previous search succeed. Job posts shows the listing and the single application. The alumnus sets the application to referred. Mentorship shows the pending statement. Accept writes active and AcceptedAt. A session note can be added only now. Completed is available after that, and it is the status the mentorship report will export.</p>
+    <p>The alumnus signs out. The administrator signs in. Overview shows the seeded totals, including the alumni count TC-RPT-01 reads. Verify users explains the gate the pending account is still behind. Events shows capacity. Reports, opened next by the viewer account <code>viewer@usp.edu.pk</code>, lists employment, mentorship and events. Generate refreshes the query. CSV and PDF are the files a programme review can attach. The viewer’s sidebar does not offer Verify users. That is the point of the fourth role.</p>
+    <p>Nothing in this path depends on a feature the specification postponed. There is no mobile client, no live chat and no automatic matching. The path is registration’s consequence (the accounts already verified), a directory, a referral, a mentorship with a recorded status, an event with a capacity, and an extract. Those are the objectives in Section 1.3.</p>
+  </section>
+
+<section class="chapter-block">
+    <h2 class="chapter">6. Conclusion</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter closes the report. It summarises what was delivered against the specification, lists the contributions that are visible in the running system, and records the enhancements that remain future work. The future-work list is the same boundary the specification already drew. It is not a new product.</p>
+    <h3>6.1 Summary</h3>
+    <p>The Alumni Management and Networking System replaces spreadsheet alumni records at the University of Southern Punjab with verified university identities, professional profiles, a Referral Hub, campus events and a mentorship bridge, plus accreditation extracts. FYDP-II delivers source code (<code>apps/web</code> on port 3000, <code>apps/api</code> on port 4000), a 3NF MySQL/MariaDB schema, first-boot seed, automated SRS tests, and this report. Sign-up is bound to an official registration number; login is bound to administrator verification; every protected route is bound to a JWT role.</p>
+    <p>The work completes the life cycle begun in FYDP-I. The specification named FR-1 to FR-10; the implementation maps each identifier to Express routes and Next.js pages; Chapter 5 shows those pages on a live localhost instance; Table 5 shows the executable checks. The approved title used throughout is Alumni Management and Networking System, not the working word “Professional” from the FYDP-I cover line.</p>
+
+    <h3>6.2 Contributions</h3>
+    <ul>
+      <li>A four-role RBAC portal with administrator University-ID verification and suspension.</li>
+      <li>Official Google Sheet lookup at sign-up, so identity is not self-asserted email.</li>
+      <li>An Alumni–Student Bridge with a tracked mentorship lifecycle and session notes.</li>
+      <li>A Referral Hub owned by alumni, with required LinkedIn job URLs and optional department recommend.</li>
+      <li>Campus events with capacity, RSVP and attendance CSV.</li>
+      <li>CSV/PDF reports for employment, mentorship and events, usable by an Accreditation Viewer without admin rights.</li>
+      <li>A reproducible run path for viva: Docker Compose or Node 20 + MySQL/XAMPP, documented in the USB README.</li>
+      <li>Automated TC-* checks that fail the build if login, RBAC, profile privacy, jobs, events, mentorship or dashboard totals regress.</li>
+    </ul>
+
+    <h3>6.3 Future Work</h3>
+    <p>The following items remain out of scope for v1.0, as specified in SRS 7.4, and are recommended for a production successor:</p>
+    <ol>
+      <li>A native mobile client wrapping the same API.</li>
+      <li>WebSocket or other live messaging between mentor and student.</li>
+      <li>Assisted mentor matching (skills and load), without replacing the human accept step.</li>
+      <li>LMS synchronisation of enrolment status.</li>
+      <li>Bulk CSV import of a legacy alumni dump, after a data-cleaning pass.</li>
+      <li>Richer analytics charts beyond the department bar list.</li>
+      <li>English/Urdu user interface strings.</li>
+      <li>HTTPS reverse proxy, secure cookies, and a rotated JWT secret for any internet deployment.</li>
+    </ol>
+    <p>Until those items are funded, the submitted v1.0 system is complete against the FYDP-II notice: a running portal, a schema, a dataset, a report, and a USB package that an examiner can start with two terminals or one Docker command.</p>
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">7. References</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter lists the sources actually used to write the specification and to build the portal: the FYDP-I document, the requirements and software-engineering texts it followed, the standards behind the security controls, and the documentation of the stack that was implemented. Sources that appear only as unused bibliography entries in the specification are omitted.</p>
+    <ol>
+      <li>Sanyha Fatima &amp; Hamna Maqsood. (2026). <em>Software Requirements Specification: Alumni Management and Networking System</em> (FYDP-I). University of Southern Punjab, Multan.</li>
+      <li>IEEE Computer Society. (1998). <em>IEEE Recommended Practice for Software Requirements Specifications</em> (IEEE Std 830-1998). IEEE.</li>
+      <li>Pressman, R. S., &amp; Maxim, B. R. (2020). <em>Software Engineering: A Practitioner’s Approach</em> (9th ed.). McGraw-Hill.</li>
+      <li>Sommerville, I. (2016). <em>Software Engineering</em> (10th ed.). Pearson.</li>
+      <li>Higher Education Commission of Pakistan. Accreditation standards and graduate-survey expectations for computing programmes. Islamabad: HEC.</li>
+      <li>Vercel. Next.js documentation. https://nextjs.org/docs</li>
+      <li>OpenJS Foundation. Express.js documentation. https://expressjs.com</li>
+      <li>Oracle. MySQL 8.0 Reference Manual; and the MariaDB Foundation. MariaDB Server documentation.</li>
+      <li>Jones, M., Bradley, J., &amp; Sakimura, N. (2015). <em>JSON Web Token (JWT)</em> (RFC 7519). IETF. https://datatracker.ietf.org/doc/html/rfc7519</li>
+      <li>OWASP Foundation. OWASP Top Ten. https://owasp.org/www-project-top-ten/</li>
+      <li>Meta. React documentation. https://react.dev</li>
+      <li>Fowler, M. (2018). <em>Refactoring: Improving the Design of Existing Code</em> (2nd ed.). Addison-Wesley.</li>
+      <li>OpenJS Foundation. Node.js documentation. https://nodejs.org/docs</li>
+      <li>Barth, A. (2011). <em>HTTP State Management Mechanism</em> (RFC 6265). IETF. (Cookie attributes used by the session implementation.)</li>
+    </ol>
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">8. Appendices</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">These appendices let an examiner move from a requirement in the specification to a module, a route, a test and a demonstration account. They also record what is on the USB and which seed rows produced the screenshots in Chapter 5. They do not reprint source listings.</p>
+    <h3>8.1 Traceability of SRS functional requirements</h3>
+    <p>Table 3 is the primary traceability matrix. Authentication FRs in SRS Chapter 3 map to <code>apps/api/src/routes/auth.ts</code> and the login/register pages. Profile FRs map to <code>routes/profiles.ts</code> and <code>app/(portal)/profile/page.tsx</code>. Job FRs map to <code>routes/jobs.ts</code> and <code>app/(portal)/jobs</code>. Event FRs map to <code>routes/events.ts</code>. Mentorship FRs map to <code>routes/mentorships.ts</code>. Report FRs map to <code>routes/reports.ts</code>. Automated TC-* identifiers in Table 5 close the loop: a requirement is not marked complete unless a check exists or a Chapter 5 figure shows the corresponding screen.</p>
+
+        <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 43 — Traceability from specification identifiers to the build</caption>
+      <tr><th>Specification item</th><th>Module</th><th>Evidence</th></tr>
+      <tr><td>FR-AUTH-01 Register and log in</td><td>auth.ts, register and home pages</td><td>TC-AUTH-01, Figure 4, Figure 5</td></tr>
+      <tr><td>FR-AUTH-02 JWT on success</td><td>middleware/auth.ts</td><td>TC-AUTH-01</td></tr>
+      <tr><td>FR-AUTH-03 RBAC</td><td>requireAuth</td><td>TC-AUTH-03, TC-RBAC-01, Table 7</td></tr>
+      <tr><td>FR-AUTH-04 Admin verifies University ID</td><td>admin.ts</td><td>Figure 7, TP-2</td></tr>
+      <tr><td>FR-AUTH-05 Password reset</td><td>auth.ts, Resend</td><td>Manual check: generic reply</td></tr>
+      <tr><td>FR-AUTH-06 Logout</td><td>cookie cleared</td><td>Sign-out control on the shell</td></tr>
+      <tr><td>FR-PROF-01 to FR-PROF-05 Profile</td><td>profiles.ts, profile page</td><td>TC-PROF-01, Figure 9</td></tr>
+      <tr><td>FR-PROF-02 Skills</td><td>Profile_Skills</td><td>Profile builder</td></tr>
+      <tr><td>FR-PROF-03 Privacy</td><td>HideContact in the query</td><td>TC-PROF-02</td></tr>
+      <tr><td>FR-PROF-06 Admin search and suspend</td><td>admin users</td><td>Figure 7</td></tr>
+      <tr><td>FR-JOB-01 to FR-JOB-03 Post and recommend</td><td>jobs.ts</td><td>TC-JOB-01, TC-JOB-02, Figure 10</td></tr>
+      <tr><td>FR-JOB-04 Student applies</td><td>Job_Applications</td><td>TP-3</td></tr>
+      <tr><td>FR-JOB-05 Applicant list</td><td>jobs route for the poster</td><td>TP-3</td></tr>
+      <tr><td>FR-JOB-06 Moderate</td><td>IsActive, admin</td><td>Inactive rows hidden from students</td></tr>
+      <tr><td>FR-EVT-01 Create event</td><td>events.ts</td><td>TC-EVT-01, Figure 11</td></tr>
+      <tr><td>FR-EVT-02 and FR-EVT-03 RSVP and attendance</td><td>Event_Participants</td><td>TC-EVT-02, attendance CSV</td></tr>
+      <tr><td>FR-EVT-04 Calendar</td><td>Events page</td><td>Figure 11</td></tr>
+      <tr><td>FR-EVT-05 Notice of a new event</td><td>Notifications</td><td>In-app row, not email</td></tr>
+      <tr><td>FR-MENT-01 Mentor badge</td><td>Profiles.MentorBadge</td><td>Figure 9, mentor directory</td></tr>
+      <tr><td>FR-MENT-02 to FR-MENT-05 Request lifecycle</td><td>mentorships.ts</td><td>TC-MENT-01, TC-MENT-02, Figure 12, Figure 2</td></tr>
+      <tr><td>FR-MENT-06 Participation report</td><td>reports.ts</td><td>Figure 13, Table 17</td></tr>
+      <tr><td>FR-RPT-01 Dashboard</td><td>dashboard route</td><td>TC-RPT-01, Figure 6</td></tr>
+      <tr><td>FR-RPT-02 to FR-RPT-04 Exports</td><td>reports.ts, PDFKit</td><td>TP-5, Figure 13</td></tr>
+    </table>
+    <p>Items the specification listed and this table does not mark as delivered are the ones Section 4.10 excluded: a native application, live chat, automated mentor matching, LMS synchronisation, bulk import, a Urdu interface, and unmeasured load and usability scores. They remain future work in Section 6.3.</p>
+
+    <h3>8.2 Demo accounts</h3>
+    <table class="keep">
+      <caption class="caption" style="caption-side:bottom;">Table 8 — Seeded logins for viva (password for all: Password123!)</caption>
+      <tr><th>Role</th><th>Email</th><th>Purpose in demonstration</th></tr>
+      <tr><td>Admin</td><td>admin@usp.edu.pk</td><td>Dashboard, verify users, events, reports</td></tr>
+      <tr><td>Alumni</td><td>alumni@usp.edu.pk</td><td>Profile, post job, accept mentorship</td></tr>
+      <tr><td>Student</td><td>student@usp.edu.pk</td><td>Directory, apply, request mentor, RSVP</td></tr>
+      <tr><td>Viewer</td><td>viewer@usp.edu.pk</td><td>CSV/PDF extracts only</td></tr>
+      <tr><td>Unverified</td><td>pending@usp.edu.pk</td><td>Shows the pending-verification gate</td></tr>
+    </table>
+
+    <h3>8.3 USB contents (FYDP-II notice)</h3>
+    <ol>
+      <li>Printed report: one complete, ring-bound copy of this FYDP-II final report.</li>
+      <li>USB flash drive: digital report (this PDF), full source code (without <code>node_modules</code> / <code>.next</code>), database schema and dataset, README with the seven required points (title, tools, system requirements, install, dependencies, database, how to run).</li>
+    </ol>
+    <p>Repository layout on the USB: <code>apps/web</code> (Next.js 15), <code>apps/api</code> (Express + TypeScript), <code>mysql/init.sql</code>, <code>docker-compose.yml</code>, <code>docs/FYDP-II</code>.</p>
+
+    <h3>8.5 Seed dataset used for Chapter 5</h3>
+    <p>The screenshots in Section 5.1 were taken against the first-boot seed, not against invented rows typed for the report. When <code>Users</code> is empty, <code>seedAll</code> inserts the five role accounts in Table 8, then synthesises alumni and students with Pakistani given names and family names, employers such as Systems Limited, NETSOL Technologies, 10Pearls, Jazz, HBL and USP Faculty, cities including Multan, Lahore, Karachi and Islamabad, and skills such as JavaScript, TypeScript, React, Node.js, SQL and Project Management. Industries rotate among Software, Telecommunications, Banking, Education, Manufacturing, Consulting, Healthcare and Public Sector. Department codes are the seven defaults in Table 4’s catalogue.</p>
+    <p>On the instance captured for this report the dashboard read <strong>103 verified alumni</strong>, <strong>53 students</strong>, <strong>22 open referrals</strong>, <strong>3 active mentorships</strong> and <strong>0 pending verifications</strong> (seed alumni are inserted already verified so that the directory is immediately usable). Employment_History is backfilled from profile company fields, plus two extra rows for the <code>alumni@usp.edu.pk</code> account (NETSOL, then USP Faculty). One mentorship session note is backfilled on an active pair. That is why Figure 6 and Figure 13 are not blank, and why an examiner who starts from an empty MySQL with <code>SEED_ON_BOOT=true</code> should see the same order of magnitude, not necessarily the same names.</p>
+    <p>The seed is not a claim about the real USP alumni population. It exists so that viva does not depend on the Google Sheet being reachable, and so that reports, jobs and mentorship have rows to show. New real users still enter only through sheet lookup plus administrator verification.</p>
+
+    <h3>8.6 Notes on selected implementation files</h3>
+    <p>This appendix names the files an examiner may open on the USB; it does not reprint large source listings.</p>
+    <ul>
+      <li><code>apps/api/src/index.ts</code> — Express bootstrap, CORS allow-list, <code>/api/health</code>, route mounting, schema wait-loop, optional seed, listen on 4000.</li>
+      <li><code>apps/api/src/middleware/auth.ts</code> — <code>signToken</code>, httpOnly cookie, <code>requireAuth</code> with admin superuser behaviour and unverified-user 403.</li>
+      <li><code>apps/api/src/routes/auth.ts</code> — lookup, register, login, forgot/reset password, bcrypt 12, generic forgot-password message.</li>
+      <li><code>apps/api/src/routes/admin.ts</code> — list/verify/suspend/role, department maintenance.</li>
+      <li><code>apps/api/src/routes/jobs.ts</code> — Referral Hub CRUD-style routes, LinkedIn URL validation, recommend notification.</li>
+      <li><code>apps/api/src/routes/mentorships.ts</code> — mentor directory (badge required), request/accept/decline/complete, sessions.</li>
+      <li><code>apps/api/src/routes/reports.ts</code> — employment, mentorship and event queries, CSV helper, PDFKit stream; gated to admin and viewer.</li>
+      <li><code>apps/api/src/srs-tests.ts</code> — Table 5 identifiers as a runnable script.</li>
+      <li><code>apps/web/next.config.ts</code> — <code>/api/:path*</code> rewrite to port 4000.</li>
+      <li><code>apps/web/app/(portal)/layout.tsx</code> and <code>components/Shell.tsx</code> — role-based sidebar that hides admin links from students.</li>
+      <li><code>mysql/init.sql</code> — CREATE TABLE statements for every relation in Table 4.</li>
+    </ul>
+    <p>Reading those files in that order is equivalent to a guided code tour: boot, security, identity, administration, the three student-facing workflows, evidence exports, tests, and the schema that makes the foreign keys real.</p>
+
+    <h3>8.4 Selected API routes</h3>
+    <table>
+      <tr><th>Method and path</th><th>Roles</th><th>Purpose</th></tr>
+      <tr><td>GET /api/health</td><td>public</td><td>Database ping</td></tr>
+      <tr><td>GET /api/auth/lookup</td><td>public (limited)</td><td>Sheet lookup by registration number</td></tr>
+      <tr><td>POST /api/auth/register</td><td>public (limited)</td><td>Create pending account</td></tr>
+      <tr><td>POST /api/auth/login</td><td>public (limited)</td><td>JWT session</td></tr>
+      <tr><td>GET /api/dashboard</td><td>authenticated</td><td>Totals for the overview</td></tr>
+      <tr><td>GET/POST /api/admin/users…</td><td>admin</td><td>Verify, suspend, role</td></tr>
+      <tr><td>GET/PUT /api/profiles/me</td><td>alumni, student, admin</td><td>Profile builder</td></tr>
+      <tr><td>GET/POST /api/jobs</td><td>see Table 7</td><td>Referral Hub</td></tr>
+      <tr><td>GET/POST /api/events</td><td>see Table 7</td><td>Calendar and RSVP</td></tr>
+      <tr><td>GET/POST /api/mentorships</td><td>see Table 7</td><td>Bridge lifecycle</td></tr>
+      <tr><td>GET /api/reports/*</td><td>admin, viewer</td><td>CSV/PDF extracts</td></tr>
+    </table>
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">9. Glossary</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter defines the short names used in the report and on the screens. The approved project title is Alumni Management and Networking System. AMPNS is retained only where a folder or the database name still carries the FYDP-I working title.</p>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>AMNS</td><td>Alumni Management and Networking System (approved project title)</td></tr>
+      <tr><td>AMPNS</td><td>Working title used in the FYDP-I SRS and in some folder names</td></tr>
+      <tr><td>RBAC</td><td>Role-based access control (admin, alumni, student, viewer)</td></tr>
+      <tr><td>JWT</td><td>JSON Web Token used as the session credential (RFC 7519, HS256)</td></tr>
+      <tr><td>Referral Hub</td><td>Alumni-posted jobs with optional department recommend and student applications</td></tr>
+      <tr><td>Alumni–Student Bridge</td><td>Mentorship directory, request lifecycle and session notes</td></tr>
+      <tr><td>Accreditation Viewer</td><td>Read-only reporting role for CSV/PDF extracts</td></tr>
+      <tr><td>HEC</td><td>Higher Education Commission of Pakistan</td></tr>
+      <tr><td>University ID</td><td>Official registration number looked up on the shared sheet</td></tr>
+      <tr><td>Mentor badge</td><td>Profile flag that lists an alumnus in the mentor directory</td></tr>
+      <tr><td>Completeness</td><td>Integer 0–100 derived from filled profile fields</td></tr>
+      <tr><td>3NF</td><td>Third normal form of the relational schema</td></tr>
+      <tr><td>Same-origin rewrite</td><td>Next.js proxy of <code>/api/*</code> to Express on port 4000</td></tr>
+      <tr><td>Seed</td><td>First-boot demo rows (alumni, students, jobs, events, mentorships)</td></tr>
+      <tr><td>Viva</td><td>Oral examination of the FYDP before the departmental committee</td></tr>
+    </table>
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">10. Implementation and Deployment Plan</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter records the order in which the system was built and the two ways an examiner can start it: two local Node processes with MySQL or MariaDB, or one Docker Compose command. The implementation order is the same sequence already described in Section 3.1. This chapter keeps the sequence as a checklist and then gives the deployment steps.</p>
+    <h3>10.1 Implementation plan</h3>
+    <p>Work was sequenced so that each increment could be demonstrated to the supervisor:</p>
+    <ol>
+      <li>InnoDB schema (<code>mysql/init.sql</code>) and connection pooling.</li>
+      <li>Seed on empty Users, including role accounts and ~100 alumni.</li>
+      <li>Auth: lookup, register, login, cookie, forgot-password.</li>
+      <li>Admin verification, role patch, department catalogue.</li>
+      <li>Profiles, skills, employment history, directory filters.</li>
+      <li>Jobs, applications, recommend notifications, LinkedIn URL rule.</li>
+      <li>Events, RSVP, capacity, attendance CSV.</li>
+      <li>Mentorship directory, lifecycle, sessions, open board.</li>
+      <li>Dashboard totals and CSV/PDF reports.</li>
+      <li>SRS automated checks, Docker Compose, USB README, this report.</li>
+    </ol>
+    <p>Additional notes. Seed runs on first API boot when Users is empty and <code>SEED_ON_BOOT</code> is true. Department codes are stored as CS, IT, SE and displayed as 01-CS style labels through <code>numericCode</code>. Completeness is recalculated on profile save. The Next.js rewrite was added after CORS failures during mixed localhost use; it is now part of the deployment contract, not an optional optimisation.</p>
+    <p>Division of labour between the two authors covered portal screens and API routes under the same Git repository, with the supervisor reviewing increments rather than a single end-of-semester dump. Coding standards were: TypeScript strictness as configured in each app, no concatenated SQL, and JSON error bodies with an <code>error</code> string suitable to show on the form.</p>
+
+    <h3>10.2 Deployment plan</h3>
+    <p><strong>Viva / USB (local Node).</strong> Copy Source-Code. Install Node.js 20 LTS. Start XAMPP MySQL or another MariaDB on 3306. Copy <code>.env.example</code> to <code>apps/api/.env</code> and set <code>MYSQL_PASSWORD</code> to match XAMPP (often empty). Run <code>npm install</code> in <code>apps/api</code> and in <code>apps/web</code>. Terminal 1: <code>cd apps/api &amp;&amp; npm run dev</code>. Terminal 2: <code>cd apps/web &amp;&amp; npm run dev</code>. Open http://127.0.0.1:3000. Sign in with a Table 8 account.</p>
+    <p><strong>Docker.</strong> From Source-Code, with Docker Desktop running and ports 3000, 4000 and 3306 free: <code>docker compose up --build</code>. If XAMPP MySQL is already bound to 3306, stop it before Docker MySQL, or point the API at XAMPP instead of starting a second engine.</p>
+    <p><strong>Production (future, not claimed for viva).</strong> Place a TLS reverse proxy in front of Next.js, set <code>secure</code> cookies, rotate <code>JWT_SECRET</code>, restrict CORS to the real origin, keep the Google Sheet private-with-link or replace it with a service account, and take MySQL backups. None of those steps is required for the departmental demonstration on 127.0.0.1.</p>
+    <p><strong>Rollback.</strong> Because the schema is created on boot, a damaged local database can be dropped and recreated; seed will refill demonstration data. Do not drop a future production database without a dump. Do not commit <code>apps/api/.env</code>.</p>
+  </section>
+
+  <section class="chapter-block">
+    <h2 class="chapter">11. User Guide</h2>
+    <h3>Introduction</h3>
+    <p class="ch-intro">This chapter is the operator’s guide for the evaluation committee. It states what must be installed, how to sign in as each role, what each part of the interface is for, and what to do when a port, a sheet lookup or a report table fails. It assumes Chapter 10 has already started the system.</p>
+    <h3>11.1 Who this guide is for</h3>
+    <p>The reader is an examiner or a new operator with the USB copy. The short name on the portal header is AMS.</p>
+
+    <h3>11.2 System requirements</h3>
+    <p>Windows 10 or 11 (macOS and Linux also work). Node.js 20 LTS or newer. MySQL 8 or MariaDB 10+ (XAMPP is acceptable). Chrome, Edge or Firefox. 8 GB RAM recommended. About 2 GB disk for dependencies. Optional: Docker Desktop if the examiner prefers one command instead of two terminals. Ports 3000, 4000 and 3306 must be free, or the operator must stop the conflicting service.</p>
+
+    <h3>11.3 Installation instructions</h3>
+    <ol>
+      <li>Install Node.js 20+ from nodejs.org and confirm with <code>node -v</code>.</li>
+      <li>Start XAMPP MySQL <em>or</em> Docker Desktop, not both on port 3306.</li>
+      <li>From the Source-Code folder: copy <code>.env.example</code> to <code>apps\api\.env</code>. Set <code>MYSQL_HOST=127.0.0.1</code>, <code>MYSQL_PORT=3306</code>, <code>MYSQL_USER=root</code>, <code>MYSQL_PASSWORD</code> to the local root password (empty on many XAMPP installs), <code>MYSQL_DATABASE=ampns</code>, <code>API_PORT=4000</code>, <code>WEB_ORIGIN=http://127.0.0.1:3000</code>.</li>
+      <li><code>cd apps\api</code> then <code>npm install</code>.</li>
+      <li><code>cd ..\web</code> then <code>npm install</code>.</li>
+    </ol>
+    <p>Docker alternative: from Source-Code run <code>docker compose up --build</code> and skip steps 3–5.</p>
+
+    <h3>11.4 Operating instructions</h3>
+    <p>Terminal 1: <code>cd apps\api</code> then <code>npm run dev</code> until the log shows the API listening on 4000. Terminal 2: <code>cd apps\web</code> then <code>npm run dev</code>. Open http://127.0.0.1:3000 — prefer 127.0.0.1 over localhost. Sign in with a Table 8 account. Admin uses <strong>Verify users</strong> for new registrations. Alumni open <strong>My profile</strong>, <strong>Job posts</strong> and <strong>Mentorship</strong>. Students open <strong>Alumni directory</strong>, <strong>Job posts</strong>, <strong>Mentorship</strong> and <strong>Events</strong>. Viewers open <strong>Reports</strong> and click Generate if the table is empty, then download CSV or PDF.</p>
+    <p>To stop: Ctrl+C in both terminals. Docker: <code>docker compose down</code>. SRS checks, with the API already running: <code>cd apps\api</code> then <code>npm run test:srs</code>.</p>
+    <h4>11.4.1 Suggested viva walkthrough (ten minutes)</h4>
+    <ol>
+      <li>Show <code>/api/health</code> in a tab (JSON <code>ok: true</code>).</li>
+      <li>Home page (Figure 4): sign in as admin. Overview (Figure 6): read the six totals aloud.</li>
+      <li>Verify users (Figure 7): Verified tab if Pending is empty; explain sheet + verify.</li>
+      <li>Alumni directory (Figure 8): filter 01-CS.</li>
+      <li>Switch to alumni demo: profile (Figure 9), post or open a job (Figure 10).</li>
+      <li>Switch to student demo: apply or show an existing application; open Mentorship (Figure 12).</li>
+      <li>Events (Figure 11): point at capacity and RSVP.</li>
+      <li>Switch to viewer: Reports (Figure 13), Generate, download CSV.</li>
+      <li>Optional: run <code>npm run test:srs</code> and show PASS lines.</li>
+    </ol>
+    <p>That sequence is also the argument of this report in live form: identity, directory, referral, mentorship, events, evidence.</p>
+
+    <h3>11.5 User interface overview</h3>
+    <p><strong>Public.</strong> Home/login (Figure 4), register (Figure 5), forgot password, reset password. <strong>Portal shell after login.</strong> Dark sidebar with Overview, My profile, Verify users (admin), Departments (admin), Alumni directory, Job posts, Mentorship, Events, Reports (admin/viewer), Notifications. The top of Overview greets the signed-in person by name and shows a role pill. <strong>Admin.</strong> Dashboard totals (Figure 6), verify queue (Figure 7), department codes, event create, report generate (Figure 13). <strong>Alumni.</strong> Profile completeness, mentor badge, jobs posted, pending mentorship requests. <strong>Student.</strong> Applications, mentorships, RSVPs. <strong>Viewer.</strong> The same reports as admin, without user-management links.</p>
+
+    <h3>11.6 Troubleshooting</h3>
+    <ul>
+      <li><strong>Failed to fetch / login does nothing.</strong> Use http://127.0.0.1:3000, confirm the API printed “listening on 4000”, and confirm <code>/api/health</code> returns <code>{"ok":true</code>…}.</li>
+      <li><strong>No record found at register.</strong> Type the registration number exactly as it appears on the university sheet, including hyphens.</li>
+      <li><strong>Port 3306 in use.</strong> Run only one of XAMPP MySQL, standalone MariaDB, or Docker MySQL.</li>
+      <li><strong>Pending tab empty.</strong> Open the Verified tab; seed accounts are already verified. Register a fresh sheet number to see a pending row.</li>
+      <li><strong>Reports table empty.</strong> Click Generate. Confirm the viewer or admin token is valid.</li>
+      <li><strong>Email reset did not arrive.</strong> Resend requires a configured API key in <code>.env</code>. For viva, use the seeded passwords rather than reset.</li>
+    </ul>
+
+    <h3>11.7 Maintenance and updates</h3>
+    <p>After copying the USB, always re-run <code>npm install</code> in both apps. Do not commit or copy <code>.env</code>, <code>node_modules</code> or <code>apps/web/.next</code>. Keep the university sheet shared for lookup if new students will register. Back up MySQL with <code>mysqldump ampns</code> before dropping a database. Schema changes belong in <code>mysql/init.sql</code> plus a matching <code>ensureSchema</code> migration, not in ad-hoc phpMyAdmin clicks that the USB copy will not see.</p>
+
+        <h3>11.4.2 Administrator</h3>
+    <p>Sign in as <code>admin@usp.edu.pk</code>. Overview is the first screen. Read the six totals before opening a module. Pending verifications, verified alumni, students, open referrals, active mentorships and upcoming events are the same numbers TC-RPT-01 reads from the API. The department chart uses the codes 01-CS, 02-IT, 03-SE, 04-EE, 05-BA, 06-ENG and 07-MATH.</p>
+    <ol>
+      <li>Open Verify users. If Pending is empty, open Verified. The seed inserts alumni already verified so the directory is usable on first boot.</li>
+      <li>To show the gate, register a number that exists on the sheet, return as administrator, and verify that row. The user can then sign in. Suspending the same row blocks the next login.</li>
+      <li>Change a non-admin role only among alumni, student and viewer. The administrator row itself is not offered for a role change.</li>
+      <li>Open Departments only to confirm a code. Do not rename a code during the demonstration. Reports and the chart depend on it.</li>
+      <li>Open Events, create a short event with a small capacity, and leave it for the student steps below.</li>
+      <li>Open Reports, click Generate if the table is empty, and download one CSV. That file is the accreditation extract.</li>
+    </ol>
+    <h3>11.4.3 Alumni</h3>
+    <p>Sign out and sign in as <code>alumni@usp.edu.pk</code>. The sidebar does not show Verify users or Departments. It does show My profile, Job posts and Mentorship.</p>
+    <ol>
+      <li>Open My profile. Completeness is a percentage. Set or clear the open-to-mentor badge and save. The mentor directory follows that flag on the next student search.</li>
+      <li>Turn HideContact on, save, and later confirm as a student that the phone is absent. That is the screen form of TC-PROF-02.</li>
+      <li>Open Job posts. Create a listing with a real LinkedIn job URL. A URL that is not a job link is rejected before the row exists.</li>
+      <li>Tick recommend-to-department and choose 01-CS if the demonstration student is in that department. Students in the department receive an in-app notification.</li>
+      <li>After a student applies, open the applicant list. Move the status among applied, reviewing, referred and rejected. A second application from the same student will not appear as a second row.</li>
+      <li>Open Mentorship. Accept a pending statement. The status becomes active. Add a session note only after that. Mark completed when the demonstration of the lifecycle is finished.</li>
+    </ol>
+    <h3>11.4.4 Student</h3>
+    <p>Sign in as <code>student@usp.edu.pk</code>. Overview shows the student’s own applications, mentorships and RSVPs rather than the administrator totals.</p>
+    <ol>
+      <li>Open Alumni directory. Filter by department or by mentor status. Open one card. Contact details follow the alumnus’s privacy flags.</li>
+      <li>Open Job posts. Open the listing created above and submit one cover note. Submitting again does not create a second application.</li>
+      <li>Open Notifications and confirm the recommend notice when that option was ticked.</li>
+      <li>Open Mentorship, choose an alumnus with the badge, and send a personal statement. The row is pending until the alumnus accepts.</li>
+      <li>Open Events and mark going on the event created by the administrator. When the capacity figure equals the going count, the next attempt is refused.</li>
+      <li>Confirm that Verify users, Departments and Reports are not in the sidebar. A direct call to the report API with this token returns 403.</li>
+    </ol>
+    <h3>11.4.5 Accreditation viewer</h3>
+    <p>Sign in as <code>viewer@usp.edu.pk</code>. The useful page is Reports. The viewer does not verify users, does not post jobs and does not accept mentorships.</p>
+    <ol>
+      <li>Choose employment, mentorship or events.</li>
+      <li>Optionally set a department and a graduation-year range. A filter that matches nobody yields an empty table, which is a result, not a fault.</li>
+      <li>Click Generate if the first paint is empty.</li>
+      <li>Download CSV and open it in a spreadsheet. Download PDF and confirm the same heading.</li>
+      <li>Sign out. The cookie is cleared. The next visit to a portal route returns to the home page.</li>
+    </ol>
+    <p>The unverified account <code>pending@usp.edu.pk</code> is the negative case. Sign-in may reach the API and still must not open the directory or the overview. Use it once, then return to an administrator account. Do not use it as the account for the rest of the walkthrough.</p>
+
+    <h3>11.8 Contact</h3>
+    <p>Authors: Sanyha Fatima (BSCS-023R22P-1) and Hamna Maqsood (BSCS-023R22-37). Supervisor: Ms. Sonia Jamil, Department of Computer Science, University of Southern Punjab, Multan. Year of submission: October 2026.</p>
+
+  </section>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AMPNS / AMS — Technical Audit &amp; FYP Viva Brief</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 14mm 16mm 14mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 11pt;
+      line-height: 1.55;
+      color: #111;
+      background: #fff;
+    }
+    h1 {
+      font-size: 18pt;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+    h2 {
+      font-size: 13.5pt;
+      margin: 22px 0 10px;
+      border-bottom: 1px solid #222;
+      padding-bottom: 3px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12pt;
+      margin: 14px 0 6px;
+      page-break-after: avoid;
+    }
+    h4 {
+      font-size: 11pt;
+      margin: 10px 0 4px;
+      font-style: italic;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 8px; text-align: justify; }
+    ul, ol { margin: 0 0 10px 20px; padding: 0; }
+    li { margin-bottom: 3px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #efefef; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.5pt;
+    }
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      background: #f6f6f6;
+      border: 1px solid #ccc;
+      padding: 8px 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      page-break-inside: avoid;
+    }
+    .cover {
+      text-align: center;
+      padding: 48px 20px 28px;
+      page-break-after: always;
+    }
+    .cover .sub { font-size: 12pt; margin: 6px 0; }
+    .cover .meta { margin-top: 36px; font-size: 11pt; line-height: 1.8; }
+    .muted { color: #444; }
+    .note {
+      border-left: 3px solid #555;
+      padding: 6px 10px;
+      margin: 8px 0 12px;
+      background: #f9f9f9;
+      font-size: 10.5pt;
+    }
+    .qa { margin: 0 0 12px; page-break-inside: avoid; }
+    .qa .q { font-weight: bold; margin-bottom: 2px; }
+    .qa .a, .qa .s, .qa .f { margin: 0 0 2px 12px; font-size: 10.5pt; }
+    .badge {
+      display: inline-block;
+      border: 1px solid #333;
+      padding: 1px 6px;
+      font-size: 9pt;
+      margin-right: 4px;
+    }
+    .toc ol { margin-left: 24px; }
+    .toc li { margin-bottom: 4px; }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+
+<div class="cover">
+  <p class="muted" style="margin-bottom:24px;">University of Southern Punjab · Department of Computer Science &amp; IT</p>
+  <h1>Alumni Management and Networking System<br/>(AMPNS / AMS)</h1>
+  <p class="sub"><strong>Comprehensive Technical Audit &amp; FYP Viva Preparation Report</strong></p>
+  <p class="sub muted">Read-only codebase inspection — no project files modified during the audit</p>
+  <div class="meta">
+    Repository: <span class="mono">D:\USP</span> (package <span class="mono">ampns</span>)<br/>
+    Evidence legend: <strong>Verified</strong> = found in source/config ·
+    <strong>Inferred</strong> = reasonable from code ·
+    <strong>Unknown</strong> = not determined from the repo alone<br/>
+    Prepared for final-year-project viva
+  </div>
+</div>
+
+<div class="toc page-break">
+  <h2>Contents</h2>
+  <ol>
+    <li>Technology Stack</li>
+    <li>Project Architecture</li>
+    <li>Database</li>
+    <li>Functional Modules</li>
+    <li>Authentication and Security</li>
+    <li>API and Backend</li>
+    <li>Deployment and Execution</li>
+    <li>Testing</li>
+    <li>FYP Viva Preparation (50 Questions)</li>
+    <li>Honest Project Assessment</li>
+  </ol>
+</div>
+
+<h2 class="page-break">1. Technology Stack</h2>
+
+<table>
+  <thead><tr><th>Layer</th><th>Technology</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Frontend</td><td><strong>Next.js 15</strong> (App Router) + <strong>React 19</strong> + TypeScript</td><td><span class="mono">apps/web/package.json</span></td></tr>
+    <tr><td>Backend</td><td><strong>Node.js</strong> + <strong>Express 4</strong> + TypeScript (<span class="mono">tsx</span>)</td><td><span class="mono">apps/api/package.json</span>; Dockerfiles use <span class="mono">node:20-alpine</span></td></tr>
+    <tr><td>Languages</td><td>TypeScript / JavaScript (TS-first)</td><td>Both apps’ <span class="mono">tsconfig.json</span></td></tr>
+    <tr><td>Database</td><td><strong>MySQL 8.4</strong> (<span class="mono">mysql:8.4</span>), DB name <strong>ampns</strong></td><td><span class="mono">docker-compose.yml</span>, <span class="mono">mysql/init.sql</span></td></tr>
+    <tr><td>DB access</td><td><strong>mysql2</strong> raw SQL pool — <strong>no ORM</strong></td><td><span class="mono">apps/api/src/db.ts</span></td></tr>
+    <tr><td>CSS / UI</td><td>Custom CSS (<span class="mono">globals.css</span>); fonts Figtree + Fraunces via Google Fonts</td><td><span class="mono">apps/web/app/layout.tsx</span> — no Tailwind/MUI/Bootstrap in deps</td></tr>
+    <tr><td>Auth libs</td><td><span class="mono">jsonwebtoken</span>, <span class="mono">bcryptjs</span>, <span class="mono">cookie-parser</span></td><td>API <span class="mono">package.json</span></td></tr>
+    <tr><td>Other API libs</td><td><span class="mono">cors</span>, <span class="mono">express-rate-limit</span>, <span class="mono">pdfkit</span>, <span class="mono">resend</span></td><td>API <span class="mono">package.json</span></td></tr>
+    <tr><td>Dev tools</td><td><span class="mono">tsx</span>, TypeScript, Docker Compose</td><td>No ESLint/Jest/Vite/Prettier configs found (Verified absent)</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Important dependencies (declared):</strong> Express, mysql2, JWT, bcryptjs, cors, cookie-parser, rate-limit, pdfkit, resend; Next / React / React-DOM.</p>
+
+<p><strong>External services used in code</strong> (not always required for every demo):</p>
+<ul>
+  <li>Google Sheets CSV export (registration lookup)</li>
+  <li>Resend (password-reset email)</li>
+  <li>Google Fonts (UI)</li>
+  <li>LinkedIn job URL validation / redirect only (no LinkedIn API SDK)</li>
+</ul>
+
+<h2>2. Project Architecture</h2>
+
+<h3>Overall shape (Verified)</h3>
+<p>Three-tier client–server monorepo (two npm apps, not Turbo/pnpm/Nx):</p>
+<pre>Browser → Next.js UI (:3000)
+            → rewrite /api/* → Express API (:4000)
+                → MySQL ampns (:3306)</pre>
+
+<h3>How communication works</h3>
+<ol>
+  <li>Browser loads pages from Next.js.</li>
+  <li>Client calls same-origin paths like <span class="mono">/api/auth/login</span> via <span class="mono">fetch</span> in <span class="mono">apps/web/lib/api.ts</span> (<span class="mono">credentials: "include"</span> + optional Bearer token from <span class="mono">sessionStorage</span>).</li>
+  <li>Next.js rewrites <span class="mono">/api/:path*</span> to <span class="mono">API_INTERNAL_URL</span> or <span class="mono">http://127.0.0.1:4000</span> (<span class="mono">apps/web/next.config.ts</span>).</li>
+  <li>Express mounts routers under <span class="mono">/api/*</span> (<span class="mono">apps/api/src/index.ts</span>), runs auth/rate-limit middleware, executes parameterized SQL via mysql2.</li>
+  <li>JSON responses return to the browser; auth also sets httpOnly cookie <span class="mono">token</span>.</li>
+</ol>
+
+<h3>Request–response lifecycle (login example)</h3>
+<ol>
+  <li>User submits email/password on <span class="mono">/</span> → <span class="mono">POST /api/auth/login</span>.</li>
+  <li>Rewrite forwards to Express.</li>
+  <li>Rate limiter → bcrypt compare → checks suspend/verify → JWT signed (HS256, 7d) → cookie + <span class="mono">{ user, token }</span> JSON.</li>
+  <li>Frontend stores token in <span class="mono">sessionStorage</span> (<span class="mono">ampns_token</span>) and AuthProvider calls <span class="mono">GET /api/auth/me</span>.</li>
+  <li>Later portal calls send cookie and/or Bearer; <span class="mono">requireAuth</span> verifies JWT and role.</li>
+</ol>
+
+<h3>Important folders / files</h3>
+<table>
+  <thead><tr><th>Path</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">apps/web/app/</span></td><td>Pages (login, register, portal routes)</td></tr>
+    <tr><td><span class="mono">apps/web/components/</span></td><td><span class="mono">Shell.tsx</span> (nav + client RBAC), <span class="mono">ui.tsx</span></td></tr>
+    <tr><td><span class="mono">apps/web/lib/</span></td><td><span class="mono">api.ts</span>, <span class="mono">auth.tsx</span>, <span class="mono">departments.ts</span></td></tr>
+    <tr><td><span class="mono">apps/api/src/routes/</span></td><td>All REST modules</td></tr>
+    <tr><td><span class="mono">apps/api/src/middleware/</span></td><td>Auth + rate limits</td></tr>
+    <tr><td><span class="mono">apps/api/src/services/</span></td><td>Sheets + Resend email</td></tr>
+    <tr><td><span class="mono">apps/api/src/seed.ts</span></td><td>Demo dataset</td></tr>
+    <tr><td><span class="mono">apps/api/src/srs-tests.ts</span></td><td>SRS acceptance tests</td></tr>
+    <tr><td><span class="mono">mysql/init.sql</span></td><td>Schema</td></tr>
+    <tr><td><span class="mono">docker-compose.yml</span></td><td>MySQL + API + web</td></tr>
+    <tr><td><span class="mono">docs/</span></td><td>FYDP report, demo script, diagrams, test report</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Database</h2>
+
+<table>
+  <thead><tr><th>Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Type</td><td>MySQL (InnoDB), utf8mb4</td></tr>
+    <tr><td>Name</td><td><span class="mono">ampns</span></td></tr>
+    <tr><td>Schema source</td><td><span class="mono">mysql/init.sql</span> (+ boot migrations in <span class="mono">db.ts</span>)</td></tr>
+    <tr><td>ORM / migrations framework</td><td><strong>None</strong> — SQL file + <span class="mono">ensureSchema()</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Tables (14) — PKs, FKs, notable fields</h3>
+<ol>
+  <li><strong>Departments</strong> — PK <span class="mono">DepartmentID</span>; unique <span class="mono">Code</span>; <span class="mono">Name</span>, <span class="mono">IsActive</span></li>
+  <li><strong>Users</strong> — PK <span class="mono">UserID</span>; unique <span class="mono">Email</span>; <span class="mono">PasswordHash</span>, Role ENUM(<span class="mono">admin|alumni|student|viewer</span>), <span class="mono">UniversityID</span>, <span class="mono">Department</span> (string, not FK), <span class="mono">IsVerified</span>, <span class="mono">IsSuspended</span>, reset-token columns</li>
+  <li><strong>Profiles</strong> — PK <span class="mono">ProfileID</span>; FK/unique <span class="mono">UserID</span> → Users CASCADE; career/contact, <span class="mono">MentorBadge</span>, privacy flags, <span class="mono">Completeness</span></li>
+  <li><strong>Skills</strong> — PK <span class="mono">SkillID</span>; unique <span class="mono">SkillName</span></li>
+  <li><strong>Profile_Skills</strong> — composite PK; M:N Profiles↔Skills</li>
+  <li><strong>Jobs</strong> — PK <span class="mono">JobID</span>; FK <span class="mono">PostedByUserID</span>; <span class="mono">LinkedInJobUrl</span>, <span class="mono">RecommendToDepartment</span>, <span class="mono">IsActive</span></li>
+  <li><strong>Job_Applications</strong> — PK <span class="mono">ApplicationID</span>; FKs Job + Student; UNIQUE (JobID, StudentUserID); status ENUM</li>
+  <li><strong>Events</strong> — PK <span class="mono">EventID</span>; FK <span class="mono">CreatedByUserID</span>; date, capacity, venue</li>
+  <li><strong>Event_Participants</strong> — composite PK; RSVP ENUM</li>
+  <li><strong>Mentorships</strong> — PK <span class="mono">MentorshipID</span>; alumni + student FKs; status ENUM</li>
+  <li><strong>Mentorship_Requests</strong> — PK <span class="mono">RequestID</span>; student FK — <strong>schema only; no API/UI usage</strong> (Verified)</li>
+  <li><strong>Notifications</strong> — PK <span class="mono">NotificationID</span>; FK User; JSON <span class="mono">Payload</span></li>
+  <li><strong>Employment_History</strong> — PK <span class="mono">EmploymentID</span>; FK Profile</li>
+  <li><strong>Mentorship_Sessions</strong> — PK <span class="mono">SessionID</span>; FKs Mentorship + creator — API exists; no web UI calls</li>
+</ol>
+
+<h3>ER description (textual)</h3>
+<p><span class="mono">Users</span> is the hub. One profile per user; skills via junction; jobs and events owned by users; applications and RSVPs link users to jobs/events; mentorships link alumni↔student; notifications hang off users. <span class="mono">Departments</span> is a catalog; user/job/event department fields store <strong>codes as strings</strong> (intentional denormalization).</p>
+
+<h3>Normalization</h3>
+<ul>
+  <li>Docs claim ~3NF (<span class="mono">docs/FYDP-II/DATABASE_NOTES.md</span>) — junction tables and FKs support that.</li>
+  <li><strong>Verified denormalization:</strong> department codes duplicated as VARCHAR instead of FK to Departments.</li>
+  <li><strong>App-level uniqueness:</strong> UniversityID uniqueness checked in register SQL, not a DB UNIQUE constraint.</li>
+</ul>
+
+<h2 class="page-break">4. Functional Modules (only what exists)</h2>
+
+<h3>Authentication &amp; registration</h3>
+<ul>
+  <li><strong>Purpose:</strong> Lookup university sheet → register pending; login/logout; forgot/reset password; session <span class="mono">/me</span>.</li>
+  <li><strong>Who:</strong> Public for auth pages; verified users for portal.</li>
+  <li><strong>Tables:</strong> Users, Profiles</li>
+  <li><strong>APIs / UI:</strong> <span class="mono">routes/auth.ts</span>, <span class="mono">services/sheets.ts</span>, <span class="mono">services/email.ts</span>; <span class="mono">/</span>, <span class="mono">/register</span>, forgot/reset pages</li>
+</ul>
+
+<h3>User profiles</h3>
+<ul>
+  <li>Self-service profile (contact, career, skills, employment, privacy, mentor badge for alumni).</li>
+  <li>Access: alumni, student, admin. Tables: Profiles, Skills, Profile_Skills, Employment_History, Users.</li>
+  <li><span class="mono">routes/profiles.ts</span>, <span class="mono">(portal)/profile/page.tsx</span></li>
+</ul>
+
+<h3>Alumni directory</h3>
+<ul>
+  <li>Search/browse verified alumni; detail with privacy/batch rules.</li>
+  <li>Nav: alumni, student, admin; API also allows viewer.</li>
+  <li>UI: <span class="mono">/alumni</span>, <span class="mono">/alumni/[id]</span></li>
+</ul>
+
+<h3>Student management</h3>
+<p><strong>Not a dedicated module.</strong> Students are <span class="mono">Role='student'</span> users created via sheet registration; admin verifies/suspends/changes role under Verify users. No separate student-CRUD screen.</p>
+
+<h3>Referral Hub (jobs)</h3>
+<ul>
+  <li>Alumni post LinkedIn-linked jobs; optional department recommend → student notifications; students apply; alumni inbox; admin moderate.</li>
+  <li>Tables: Jobs, Job_Applications, Notifications</li>
+  <li><span class="mono">routes/jobs.ts</span>; <span class="mono">/jobs</span>, <span class="mono">/jobs/new</span>, <span class="mono">/jobs/[id]</span></li>
+</ul>
+
+<h3>Events</h3>
+<ul>
+  <li>List events; admin create/edit; alumni/student RSVP with capacity; participant list/CSV.</li>
+  <li>Tables: Events, Event_Participants, Notifications</li>
+  <li><span class="mono">routes/events.ts</span>; <span class="mono">/events</span>, new/edit pages</li>
+</ul>
+
+<h3>Mentorship (Alumni–Student Bridge)</h3>
+<ul>
+  <li>Mentor directory (MentorBadge); student requests; alumni accept/decline/complete; contact via Gmail/mailto.</li>
+  <li>Tables: Mentorships, Profiles/Users; sessions table via API only.</li>
+  <li>Gaps: no UI for session logging; Mentorship_Requests unused.</li>
+</ul>
+
+<h3>Notifications / Dashboard / Admin / Departments / Reports</h3>
+<ul>
+  <li><strong>Notifications:</strong> in-app feed + unread badge (not chat).</li>
+  <li><strong>Dashboard:</strong> role-tailored totals — <span class="mono">GET /api/dashboard</span>.</li>
+  <li><strong>Admin:</strong> verify/suspend/role; departments CRUD; job moderation; events; reports — <span class="mono">/admin/users</span>, <span class="mono">/admin/departments</span>.</li>
+  <li><strong>Departments catalog:</strong> dropdown codes/labels; <span class="mono">GET /api/departments</span>.</li>
+  <li><strong>Accreditation reports:</strong> employment, mentorship, events; CSV/PDF via pdfkit — admin + viewer.</li>
+</ul>
+
+<h3>Explicitly not found in app code</h3>
+<p>Messaging/chat, donations, news feed, AI matching, native mobile, bulk CSV import, dedicated student-admin module, open mentorship-request board (Mentorship_Requests).</p>
+
+<h2>5. Authentication and Security</h2>
+
+<table>
+  <thead><tr><th>Topic</th><th>Implementation</th></tr></thead>
+  <tbody>
+    <tr><td>Registration</td><td>Sheet lookup by registration number → create user IsVerified=0 + profile</td></tr>
+    <tr><td>Login</td><td>Email + password; block suspended/unverified; JWT + cookie</td></tr>
+    <tr><td>Password storage</td><td>bcryptjs cost 12</td></tr>
+    <tr><td>Tokens</td><td>JWT HS256, 7 days; cookie <span class="mono">token</span> httpOnly, sameSite lax, <strong>secure: false</strong>; also returned in JSON and stored in sessionStorage</td></tr>
+    <tr><td>Auth header</td><td>Cookie or Authorization: Bearer</td></tr>
+    <tr><td>Roles</td><td>admin (API superuser bypass), alumni, student, viewer</td></tr>
+    <tr><td>Frontend RBAC</td><td>Client-side in Shell.tsx (no Next middleware.ts)</td></tr>
+    <tr><td>Validation</td><td>Manual checks (no Zod/Joi); LinkedIn URL helpers; email regex</td></tr>
+    <tr><td>Rate limits</td><td>Global 300/15m; auth 20/15m; forgot 5/h; reset 10/15m; lookup 60/15m</td></tr>
+    <tr><td>Reset tokens</td><td>Random 32 bytes; SHA-256 hash stored; 1h TTL; emailed via Resend</td></tr>
+  </tbody>
+</table>
+
+<h3>Weaknesses / gaps examiners may probe</h3>
+<ol>
+  <li>Default JWT_SECRET in code/compose if env unset.</li>
+  <li>Cookie secure: false (local HTTP OK; weak for HTTPS production).</li>
+  <li>JWT also in sessionStorage → XSS risk (Inferred impact).</li>
+  <li>Suspend checked at login, not re-checked every request in middleware.</li>
+  <li>JWT claims (role, isVerified) can be stale until re-login after admin changes.</li>
+  <li>UniversityID not UNIQUE in DB.</li>
+  <li>Registration depends on public Google Sheet CSV trust model.</li>
+  <li>Seed password Password123! for demos.</li>
+  <li>CORS allows localhost + private LAN ranges.</li>
+  <li>Client-only route guards — API RBAC is the real protection.</li>
+</ol>
+
+<h2 class="page-break">6. API and Backend</h2>
+
+<p><strong>Base:</strong> <span class="mono">http://localhost:4000</span> · prefix <span class="mono">/api</span><br/>
+<strong>Middleware chain:</strong> trust proxy → CORS (credentials) → JSON 1mb → cookie-parser → apiLimiter → routers → 404 → 500 <span class="mono">{ error: "Unexpected server error" }</span></p>
+
+<table>
+  <thead><tr><th>Group</th><th>Methods / paths (high level)</th></tr></thead>
+  <tbody>
+    <tr><td>Health</td><td>GET /api/health</td></tr>
+    <tr><td>Auth</td><td>GET /lookup, POST /register, /login, /logout, GET /me, forgot/reset password</td></tr>
+    <tr><td>Admin</td><td>users list/verify/suspend/role; job moderate; departments CRUD</td></tr>
+    <tr><td>Profiles</td><td>/skills, /me GET/PUT, / directory, /:id</td></tr>
+    <tr><td>Jobs</td><td>list/create, apply, applications me/inbox, LinkedIn redirect, patch application status</td></tr>
+    <tr><td>Mentorships</td><td>directory, list, create, patch action, sessions GET/POST</td></tr>
+    <tr><td>Events</td><td>admin create/update, RSVP, participants, me/rsvps</td></tr>
+    <tr><td>Notifications</td><td>list, mark read, read-all</td></tr>
+    <tr><td>Reports</td><td>employment/mentorship/events + /:type/export</td></tr>
+    <tr><td>Dashboard</td><td>GET /</td></tr>
+    <tr><td>Departments</td><td>GET / (active catalog)</td></tr>
+  </tbody>
+</table>
+
+<h3>Example request/response (Verified shapes)</h3>
+<p><strong>Login</strong></p>
+<pre>POST /api/auth/login
+{ "email": "alumni@usp.edu.pk", "password": "Password123!" }
+→ 200 { "user": { userId, email, role, fullName, isVerified, department }, "token": "…" }
+(+ Set-Cookie: token=…)</pre>
+
+<p><strong>Register</strong></p>
+<pre>POST /api/auth/register
+{ "registrationNumber": "…", "password": "atleast8" }
+→ 201 { "message": "Registration received. An administrator must verify…" }</pre>
+
+<p><strong>Create job (alumni)</strong> — LinkedIn URL required</p>
+<pre>POST /api/jobs
+{ "title", "company", "description", "linkedInJobUrl", "recommendToDepartment"?, … }
+→ 201 { "job": { … } }</pre>
+
+<p>Business logic highlights: department recommend notifies same-dept students; profile completeness scoring; contact privacy / batch-mate checks; report CSV/PDF generation; boot ensureSchema() + optional seedAll().</p>
+
+<h2>7. Deployment and Execution</h2>
+
+<h3>Preferred (viva): Docker</h3>
+<pre>docker compose up --build</pre>
+<p>Open <span class="mono">http://localhost:3000</span>. API seeds when Users empty (SEED_ON_BOOT=true).</p>
+
+<h3>Local without Docker</h3>
+<ol>
+  <li>Node 20+ and MySQL 8; DB/user matching <span class="mono">.env.example</span> (defaults: root / ampns / db ampns).</li>
+  <li>Optional: copy <span class="mono">.env.example</span> → <span class="mono">.env</span>.</li>
+  <li>Terminal 1: <span class="mono">cd apps/api &amp;&amp; npm install &amp;&amp; npm run dev</span> (or root <span class="mono">npm run dev:api</span>).</li>
+  <li>Terminal 2: <span class="mono">cd apps/web &amp;&amp; npm install &amp;&amp; npm run dev</span> (or <span class="mono">npm run dev:web</span>).</li>
+  <li>Schema applied on API boot from <span class="mono">mysql/init.sql</span>.</li>
+</ol>
+
+<h3>Environment variable names (values omitted)</h3>
+<p>MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE, JWT_SECRET, API_PORT, WEB_ORIGIN, NEXT_PUBLIC_API_URL, SEED_ON_BOOT, GOOGLE_SHEET_ID, RESEND_API_KEY, RESEND_FROM, plus API_INTERNAL_URL (Next rewrite), optional API_URL for SRS tests. Compose also uses MYSQL_ROOT_PASSWORD.</p>
+
+<h3>Docker necessity</h3>
+<p>Not required, but preferred for demos. Compose defines mysql + api + web.</p>
+
+<h3>Internet / offline</h3>
+<table>
+  <thead><tr><th>Capability</th><th>Offline?</th></tr></thead>
+  <tbody>
+    <tr><td>Core seeded portal (login, profiles, jobs, events, mentorship, admin, reports)</td><td><strong>Yes</strong>, after images/deps installed and DB local</td></tr>
+    <tr><td>New self-registration (Google Sheet lookup)</td><td>Needs internet to Sheets</td></tr>
+    <tr><td>Forgot-password email</td><td>Needs internet + RESEND_API_KEY</td></tr>
+    <tr><td>Google Fonts</td><td>Needs internet for fonts (UI still works with fallbacks)</td></tr>
+    <tr><td>LinkedIn apply redirect</td><td>Needs internet for LinkedIn site</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><strong>Inferred Docker caveat:</strong> compose sets NEXT_PUBLIC_API_URL but client uses same-origin rewrites; API_INTERNAL_URL is not set in compose, so in-container rewrites may point at 127.0.0.1:4000 instead of the api service unless fixed. Local two-process dev avoids this.</div>
+
+<p><strong>Demo accounts (from README):</strong> all password <span class="mono">Password123!</span> — admin / alumni / student / viewer / pending emails @usp.edu.pk.</p>
+
+<h2>8. Testing</h2>
+
+<table>
+  <thead><tr><th>Aspect</th><th>Reality</th></tr></thead>
+  <tbody>
+    <tr><td>Framework</td><td>No Jest/Vitest/Playwright/Cypress. Custom script <span class="mono">tsx src/srs-tests.ts</span></td></tr>
+    <tr><td>Unit / frontend tests</td><td>None found</td></tr>
+    <tr><td>Integration / acceptance</td><td>HTTP SRS checks against running API</td></tr>
+    <tr><td>Run</td><td>API up + seeded → <span class="mono">npm run test:srs</span></td></tr>
+    <tr><td>Coverage</td><td>TC-AUTH-01…04, TC-RBAC-01, TC-PROF-01/02, TC-JOB-01/02, TC-EVT-01/02, TC-MENT-01/02, TC-RPT-01</td></tr>
+    <tr><td>Docs</td><td><span class="mono">docs/TEST_REPORT.md</span></td></tr>
+  </tbody>
+</table>
+
+<p><strong>Limitations:</strong> No UI automation; registration/sheet/email/export/admin departments lightly covered or untested in srs-tests.ts. Manual viva walkthrough: <span class="mono">docs/DEMO_SCRIPT.md</span>.</p>
+
+<h2 class="page-break">9. FYP Viva Preparation (50 Questions)</h2>
+<p>For each: <strong>A</strong> = accurate answer · <strong>S</strong> = simple · <strong>F</strong> = verify file</p>
+
+<h3>Basic (15)</h3>
+
+<div class="qa"><div class="q">Q1. What is your project?</div>
+<div class="a"><strong>A:</strong> AMS/AMPNS — role-based web portal for USP alumni networking: verified profiles, Referral Hub, events/RSVP, mentorship, accreditation reports.</div>
+<div class="s"><strong>S:</strong> A university website for alumni, students, admins, and report viewers.</div>
+<div class="f"><strong>F:</strong> README.md</div></div>
+
+<div class="qa"><div class="q">Q2. Who are the users/roles?</div>
+<div class="a"><strong>A:</strong> admin, alumni, student, viewer (ENUM on Users).</div>
+<div class="s"><strong>S:</strong> Four types of accounts with different menus.</div>
+<div class="f"><strong>F:</strong> mysql/init.sql, Shell.tsx</div></div>
+
+<div class="qa"><div class="q">Q3. Frontend technology?</div>
+<div class="a"><strong>A:</strong> Next.js 15 App Router + React 19 + TypeScript + custom CSS.</div>
+<div class="s"><strong>S:</strong> Modern React website framework.</div>
+<div class="f"><strong>F:</strong> apps/web/package.json</div></div>
+
+<div class="qa"><div class="q">Q4. Backend technology?</div>
+<div class="a"><strong>A:</strong> Express 4 on Node with TypeScript via tsx.</div>
+<div class="s"><strong>S:</strong> A Node server that exposes /api routes.</div>
+<div class="f"><strong>F:</strong> apps/api/package.json, index.ts</div></div>
+
+<div class="qa"><div class="q">Q5. Which database?</div>
+<div class="a"><strong>A:</strong> MySQL 8.4, database ampns, accessed with mysql2 (no ORM).</div>
+<div class="s"><strong>S:</strong> MySQL stores all data; we write SQL ourselves.</div>
+<div class="f"><strong>F:</strong> docker-compose.yml, db.ts</div></div>
+
+<div class="qa"><div class="q">Q6. How do you run it for the viva?</div>
+<div class="a"><strong>A:</strong> docker compose up --build then open localhost:3000.</div>
+<div class="s"><strong>S:</strong> One Docker command starts DB, API, and website.</div>
+<div class="f"><strong>F:</strong> README.md, docker-compose.yml</div></div>
+
+<div class="qa"><div class="q">Q7. Demo logins?</div>
+<div class="a"><strong>A:</strong> admin@usp.edu.pk, alumni@usp.edu.pk, student@usp.edu.pk, viewer@usp.edu.pk, password Password123!.</div>
+<div class="s"><strong>S:</strong> Ready-made accounts for each role.</div>
+<div class="f"><strong>F:</strong> README.md, seed.ts</div></div>
+
+<div class="qa"><div class="q">Q8. What happens after someone registers?</div>
+<div class="a"><strong>A:</strong> Account created with IsVerified=0; cannot log in until admin verifies.</div>
+<div class="s"><strong>S:</strong> New users wait for admin approval.</div>
+<div class="f"><strong>F:</strong> routes/auth.ts, admin verify</div></div>
+
+<div class="qa"><div class="q">Q9. What is the Referral Hub?</div>
+<div class="a"><strong>A:</strong> Job postings by alumni (LinkedIn URL required), optional department recommend, student applications.</div>
+<div class="s"><strong>S:</strong> Alumni share jobs; students apply inside the system.</div>
+<div class="f"><strong>F:</strong> routes/jobs.ts, /jobs</div></div>
+
+<div class="qa"><div class="q">Q10. What is Mentorship / Alumni–Student Bridge?</div>
+<div class="a"><strong>A:</strong> Students request mentors with MentorBadge; alumni accept → active → complete.</div>
+<div class="s"><strong>S:</strong> Students ask alumni for guidance; alumni accept or decline.</div>
+<div class="f"><strong>F:</strong> routes/mentorships.ts</div></div>
+
+<div class="qa"><div class="q">Q11. Can viewers edit data?</div>
+<div class="a"><strong>A:</strong> Viewer is for reports/events read-oriented access; cannot use admin APIs.</div>
+<div class="s"><strong>S:</strong> Viewer mostly reads accreditation reports.</div>
+<div class="f"><strong>F:</strong> Shell.tsx, routes/reports.ts, routes/admin.ts</div></div>
+
+<div class="qa"><div class="q">Q12. Is there a mobile app?</div>
+<div class="a"><strong>A:</strong> No — explicitly out of scope in README/SRS.</div>
+<div class="s"><strong>S:</strong> Browser-only web app.</div>
+<div class="f"><strong>F:</strong> README.md</div></div>
+
+<div class="qa"><div class="q">Q13. Where is the schema?</div>
+<div class="a"><strong>A:</strong> mysql/init.sql, applied by Docker init and/or API ensureSchema().</div>
+<div class="s"><strong>S:</strong> One SQL file creates all tables.</div>
+<div class="f"><strong>F:</strong> mysql/init.sql, db.ts</div></div>
+
+<div class="qa"><div class="q">Q14. How is the UI structured?</div>
+<div class="a"><strong>A:</strong> App Router pages; public auth pages; portal group with Shell sidebar.</div>
+<div class="s"><strong>S:</strong> Login pages outside; after login a sidebar layout.</div>
+<div class="f"><strong>F:</strong> apps/web/app/, components/Shell.tsx</div></div>
+
+<div class="qa"><div class="q">Q15. Out of scope features?</div>
+<div class="a"><strong>A:</strong> Native mobile, WebSocket chat, AI mentor matching, LMS sync, bulk legacy CSV import, Urdu UI.</div>
+<div class="s"><strong>S:</strong> We deliberately did not build chat or AI.</div>
+<div class="f"><strong>F:</strong> README.md</div></div>
+
+<h3 class="page-break">Technical (15)</h3>
+
+<div class="qa"><div class="q">Q16. Why Next.js + separate Express instead of Next API routes only?</div>
+<div class="a"><strong>A:</strong> Clear three-tier separation; Express owns REST, RBAC, seeding, PDF/CSV; Next owns UI and rewrites /api to Express.</div>
+<div class="s"><strong>S:</strong> Website and API are separate so responsibilities stay clear.</div>
+<div class="f"><strong>F:</strong> next.config.ts, docs/SRS_STACK_AMENDMENT.md</div></div>
+
+<div class="qa"><div class="q">Q17. How does the browser reach the API?</div>
+<div class="a"><strong>A:</strong> Same-origin /api/* rewritten to Express; fetch with cookies + Bearer.</div>
+<div class="s"><strong>S:</strong> The website forwards /api calls to the backend.</div>
+<div class="f"><strong>F:</strong> lib/api.ts, next.config.ts</div></div>
+
+<div class="qa"><div class="q">Q18. JWT vs session store?</div>
+<div class="a"><strong>A:</strong> Stateless JWT (HS256, 7d) in httpOnly cookie + optional Bearer; payload includes userId, email, role, fullName, isVerified, department.</div>
+<div class="s"><strong>S:</strong> Login gives a signed token; server checks the signature, not a server session table.</div>
+<div class="f"><strong>F:</strong> middleware/auth.ts, config.ts</div></div>
+
+<div class="qa"><div class="q">Q19. How is password hashing done?</div>
+<div class="a"><strong>A:</strong> bcrypt.hash(password, 12) on register/reset; bcrypt.compare on login.</div>
+<div class="s"><strong>S:</strong> Passwords are one-way hashed, never stored plain.</div>
+<div class="f"><strong>F:</strong> routes/auth.ts</div></div>
+
+<div class="qa"><div class="q">Q20. How is RBAC enforced?</div>
+<div class="a"><strong>A:</strong> requireAuth(roles?) — admin bypasses role lists; unverified non-admin get 403; frontend canAccess mirrors UX but API is authoritative.</div>
+<div class="s"><strong>S:</strong> Backend checks role on each protected API; UI only hides menus.</div>
+<div class="f"><strong>F:</strong> middleware/auth.ts, Shell.tsx</div></div>
+
+<div class="qa"><div class="q">Q21. Why both cookie and sessionStorage token?</div>
+<div class="a"><strong>A:</strong> Cookie for httpOnly credentialed requests; JSON token also stored for Bearer header (SRS tests use Cookie). Dual path in requireAuth.</div>
+<div class="s"><strong>S:</strong> Two ways to send the login token for flexibility.</div>
+<div class="f"><strong>F:</strong> auth.ts middleware, lib/api.ts</div></div>
+
+<div class="qa"><div class="q">Q22. How does registration use Google Sheets?</div>
+<div class="a"><strong>A:</strong> services/sheets.ts fetches public CSV export, caches ~60s, maps status→role, program→department.</div>
+<div class="s"><strong>S:</strong> Registration number is checked against a university spreadsheet online.</div>
+<div class="f"><strong>F:</strong> services/sheets.ts, config.ts</div></div>
+
+<div class="qa"><div class="q">Q23. How are SQL injection risks handled?</div>
+<div class="a"><strong>A:</strong> pool.query(sql, params) parameterized queries throughout.</div>
+<div class="s"><strong>S:</strong> User input is bound as parameters, not glued into SQL strings.</div>
+<div class="f"><strong>F:</strong> db.ts, route handlers</div></div>
+
+<div class="qa"><div class="q">Q24. Rate limiting?</div>
+<div class="a"><strong>A:</strong> express-rate-limit global + stricter auth/forgot/reset/lookup limiters.</div>
+<div class="s"><strong>S:</strong> Too many login/reset attempts get blocked temporarily.</div>
+<div class="f"><strong>F:</strong> middleware/rateLimit.ts</div></div>
+
+<div class="qa"><div class="q">Q25. How do notifications work?</div>
+<div class="a"><strong>A:</strong> Inserts into Notifications (e.g. job recommend, mentorship, admin verify); UI polls list/unread. Not push/WebSocket.</div>
+<div class="s"><strong>S:</strong> The system writes inbox messages in the database.</div>
+<div class="f"><strong>F:</strong> routes/notifications.ts</div></div>
+
+<div class="qa"><div class="q">Q26. Profile privacy?</div>
+<div class="a"><strong>A:</strong> HideContact / HideFromNonBatch; detail endpoint can hide contact; SRS TC-PROF-02 checks this.</div>
+<div class="s"><strong>S:</strong> Alumni can hide phone/email from some viewers.</div>
+<div class="f"><strong>F:</strong> routes/profiles.ts</div></div>
+
+<div class="qa"><div class="q">Q27. Why require LinkedIn job URL?</div>
+<div class="a"><strong>A:</strong> Validated/normalized in API; apply flow can redirect via GET /jobs/:id/linkedin.</div>
+<div class="s"><strong>S:</strong> Job posts must link to a real LinkedIn job page.</div>
+<div class="f"><strong>F:</strong> routes/jobs.ts, lib/linkedin.ts</div></div>
+
+<div class="qa"><div class="q">Q28. Report export implementation?</div>
+<div class="a"><strong>A:</strong> Aggregation SQL + CSV string or PDF via pdfkit on /api/reports/:type/export.</div>
+<div class="s"><strong>S:</strong> Reports can download as spreadsheet or PDF.</div>
+<div class="f"><strong>F:</strong> routes/reports.ts</div></div>
+
+<div class="qa"><div class="q">Q29. State management on frontend?</div>
+<div class="a"><strong>A:</strong> React Context for auth/toasts; module store for departments; per-page useState — no Redux/Zustand.</div>
+<div class="s"><strong>S:</strong> Simple React state, not a big state library.</div>
+<div class="f"><strong>F:</strong> lib/auth.tsx, lib/departments.ts</div></div>
+
+<div class="qa"><div class="q">Q30. What runs on API boot?</div>
+<div class="a"><strong>A:</strong> Retry MySQL → ensureSchema() → if SEED_ON_BOOT (default true) seedAll(false) → listen on API_PORT.</div>
+<div class="s"><strong>S:</strong> Server creates tables and may fill demo data, then starts.</div>
+<div class="f"><strong>F:</strong> index.ts, db.ts, seed.ts</div></div>
+
+<h3 class="page-break">Database / backend (10)</h3>
+
+<div class="qa"><div class="q">Q31. List main tables and relationships.</div>
+<div class="a"><strong>A:</strong> Users hub; 1:1 Profiles; M:N skills; jobs/apps; events/RSVP; mentorships; notifications; employment; sessions; unused Mentorship_Requests.</div>
+<div class="s"><strong>S:</strong> Users connect to almost everything else.</div>
+<div class="f"><strong>F:</strong> mysql/init.sql</div></div>
+
+<div class="qa"><div class="q">Q32. Why department as VARCHAR not FK?</div>
+<div class="a"><strong>A:</strong> Catalog in Departments; codes denormalized on Users/Jobs/Events; lib/departments.ts canonicalizes; admin code rename cascades in admin route.</div>
+<div class="s"><strong>S:</strong> We store department codes as text for simpler filters, with a separate lookup table for labels.</div>
+<div class="f"><strong>F:</strong> init.sql, lib/departments.ts, routes/admin.ts</div></div>
+
+<div class="qa"><div class="q">Q33. Is the schema normalized?</div>
+<div class="a"><strong>A:</strong> Largely 3NF with junctions; intentional denormalization for department codes.</div>
+<div class="s"><strong>S:</strong> Mostly clean tables; department codes are repeated on purpose.</div>
+<div class="f"><strong>F:</strong> DATABASE_NOTES.md, init.sql</div></div>
+
+<div class="qa"><div class="q">Q34. Cascading deletes?</div>
+<div class="a"><strong>A:</strong> Most FKs ON DELETE CASCADE from Users/Profiles/Jobs/etc.</div>
+<div class="s"><strong>S:</strong> Deleting a user removes related profile/apps/etc.</div>
+<div class="f"><strong>F:</strong> init.sql</div></div>
+
+<div class="qa"><div class="q">Q35. How is uniqueness of applications enforced?</div>
+<div class="a"><strong>A:</strong> UNIQUE (JobID, StudentUserID) on Job_Applications.</div>
+<div class="s"><strong>S:</strong> One application per student per job.</div>
+<div class="f"><strong>F:</strong> init.sql</div></div>
+
+<div class="qa"><div class="q">Q36. Mentorship_Requests table purpose?</div>
+<div class="a"><strong>A:</strong> Present in schema/docs for open request board; no Express queries or UI — dead schema relative to v1.0 code.</div>
+<div class="s"><strong>S:</strong> Table exists but the live feature uses Mentorships only.</div>
+<div class="f"><strong>F:</strong> init.sql; grep under apps/</div></div>
+
+<div class="qa"><div class="q">Q37. How are reports computed?</div>
+<div class="a"><strong>A:</strong> SQL aggregations over Users/Profiles/Mentorships/Events/participants; gated to admin+viewer.</div>
+<div class="s"><strong>S:</strong> Backend counts/joins data and returns summaries/files.</div>
+<div class="f"><strong>F:</strong> routes/reports.ts</div></div>
+
+<div class="qa"><div class="q">Q38. Connection pooling?</div>
+<div class="a"><strong>A:</strong> mysql.createPool connectionLimit 10.</div>
+<div class="s"><strong>S:</strong> Reuses DB connections instead of opening one per request.</div>
+<div class="f"><strong>F:</strong> db.ts</div></div>
+
+<div class="qa"><div class="q">Q39. Password reset storage?</div>
+<div class="a"><strong>A:</strong> Store SHA-256 of token + expiry; clear after use or failed email send.</div>
+<div class="s"><strong>S:</strong> Email has a secret link; DB stores only a hash of it.</div>
+<div class="f"><strong>F:</strong> routes/auth.ts</div></div>
+
+<div class="qa"><div class="q">Q40. Seed dataset size?</div>
+<div class="a"><strong>A:</strong> Docs/README: ~100 alumni, ~50 students, ~20 jobs, ~20 events (+ demo role accounts).</div>
+<div class="s"><strong>S:</strong> First boot fills lots of sample people and posts.</div>
+<div class="f"><strong>F:</strong> README.md, seed.ts, DATABASE_NOTES.md</div></div>
+
+<h3 class="page-break">Challenging examiner questions (10)</h3>
+
+<div class="qa"><div class="q">Q41. If JWT is stolen from sessionStorage, what happens?</div>
+<div class="a"><strong>A:</strong> Attacker can call APIs as that user until expiry (7d); httpOnly cookie alone is safer; dual storage increases XSS impact; no refresh-token rotation implemented.</div>
+<div class="s"><strong>S:</strong> Someone who steals the browser token can pretend to be the user.</div>
+<div class="f"><strong>F:</strong> lib/api.ts, middleware/auth.ts</div></div>
+
+<div class="qa"><div class="q">Q42. Why can a suspended user still call APIs if already logged in?</div>
+<div class="a"><strong>A:</strong> Suspend checked at login; requireAuth does not re-query IsSuspended. Until token expires or logout, access may continue.</div>
+<div class="s"><strong>S:</strong> Suspension mainly blocks the next login, not every already-open session.</div>
+<div class="f"><strong>F:</strong> routes/auth.ts vs middleware/auth.ts</div></div>
+
+<div class="qa"><div class="q">Q43. Is client-side Shell security enough?</div>
+<div class="a"><strong>A:</strong> No — only UX. Real enforcement is requireAuth on API (e.g. student hitting /api/admin/users → 403, tested TC-AUTH-03).</div>
+<div class="s"><strong>S:</strong> Hiding a menu is not security; the API must refuse.</div>
+<div class="f"><strong>F:</strong> Shell.tsx, srs-tests.ts</div></div>
+
+<div class="qa"><div class="q">Q44. What breaks offline?</div>
+<div class="a"><strong>A:</strong> Sheet registration and Resend email; fonts; LinkedIn redirects. Core seeded demo can run locally.</div>
+<div class="s"><strong>S:</strong> Demo of seeded users works offline; signup/email need internet.</div>
+<div class="f"><strong>F:</strong> sheets.ts, email.ts, layout.tsx</div></div>
+
+<div class="qa"><div class="q">Q45. Mentorship sessions: implemented or not?</div>
+<div class="a"><strong>A:</strong> Backend GET/POST /api/mentorships/:id/sessions + table exist; no frontend calls found — partially implemented.</div>
+<div class="s"><strong>S:</strong> Database and API ready; no screen for session notes.</div>
+<div class="f"><strong>F:</strong> routes/mentorships.ts; web grep</div></div>
+
+<div class="qa"><div class="q">Q46. Docker web→api networking risk?</div>
+<div class="a"><strong>A:</strong> Rewrite default 127.0.0.1:4000 may be wrong inside the web container; API_INTERNAL_URL should be http://api:4000 for compose (Inferred).</div>
+<div class="s"><strong>S:</strong> In Docker, “localhost” inside the website container is not the API container.</div>
+<div class="f"><strong>F:</strong> next.config.ts, docker-compose.yml</div></div>
+
+<div class="qa"><div class="q">Q47. Trust model of Google Sheet registration?</div>
+<div class="a"><strong>A:</strong> Anyone who can read the sheet CSV can learn emails/names; registration trusts sheet fields for role/email; compromise of sheet → signup risk.</div>
+<div class="s"><strong>S:</strong> Sign-up trusts the university spreadsheet as the source of truth.</div>
+<div class="f"><strong>F:</strong> services/sheets.ts, config.ts</div></div>
+
+<div class="qa"><div class="q">Q48. Why no ORM?</div>
+<div class="a"><strong>A:</strong> Deliberate FYP choice: explicit SQL, simpler deployment, schema in one file; tradeoff is more manual SQL and less type-safe queries.</div>
+<div class="s"><strong>S:</strong> We wrote SQL by hand instead of using Prisma/etc.</div>
+<div class="f"><strong>F:</strong> db.ts, package.json</div></div>
+
+<div class="qa"><div class="q">Q49. How would you add real-time chat (out of scope)?</div>
+<div class="a"><strong>A:</strong> Would need WebSockets/SSE, new tables, auth on socket, scaling concerns — README lists WebSocket chat out of scope.</div>
+<div class="s"><strong>S:</strong> Chat needs live connections; we only built request–response APIs.</div>
+<div class="f"><strong>F:</strong> README.md</div></div>
+
+<div class="qa"><div class="q">Q50. Strongest evidence your RBAC works?</div>
+<div class="a"><strong>A:</strong> Automated TC-AUTH-03 / TC-RBAC-01 + role arrays on every mutating route; admin bypass documented in middleware.</div>
+<div class="s"><strong>S:</strong> Tests prove a student cannot call admin APIs.</div>
+<div class="f"><strong>F:</strong> srs-tests.ts, middleware/auth.ts</div></div>
+
+<h2 class="page-break">10. Honest Project Assessment</h2>
+
+<h3>Successfully implemented (Verified)</h3>
+<ul>
+  <li>Full three-tier stack with Docker and local run paths</li>
+  <li>JWT + bcrypt auth, four-role RBAC, admin verification/suspend/role</li>
+  <li>Profiles with skills, employment, privacy, completeness</li>
+  <li>Alumni directory</li>
+  <li>Jobs/Referral Hub with applications, recommend notifications, LinkedIn URL, moderation</li>
+  <li>Events + RSVP capacity + participant export</li>
+  <li>Mentorship request/accept/decline/complete + mentor directory</li>
+  <li>In-app notifications</li>
+  <li>Dashboard aggregates</li>
+  <li>Departments catalog admin</li>
+  <li>Accreditation reports with CSV/PDF</li>
+  <li>Rate limiting, parameterized SQL, SRS acceptance script</li>
+  <li>Clear docs: README, demo script, schema notes, stack amendment</li>
+</ul>
+
+<h3>Partially implemented</h3>
+<ul>
+  <li><strong>Mentorship_Sessions</strong> — API yes, UI no</li>
+  <li><strong>Mentorship_Requests</strong> — table/docs only</li>
+  <li><strong>Password reset</strong> — code complete but needs Resend + internet</li>
+  <li><strong>Self-registration</strong> — needs live Google Sheet</li>
+  <li><strong>Docker rewrite wiring</strong> — may need API_INTERNAL_URL for reliable compose demos</li>
+  <li><strong>Student management</strong> — only via shared admin user list, not a dedicated module</li>
+</ul>
+
+<h3>Missing</h3>
+<ul>
+  <li>Chat/messaging, donations, news, AI matching, mobile app, LMS sync, bulk import</li>
+  <li>Frontend automated tests; unit tests; ESLint/CI quality gates (none found)</li>
+  <li>Production hardening: secure cookies, strong secret enforcement, CSRF strategy, suspend re-check, refresh tokens</li>
+</ul>
+
+<h3>Technical weaknesses</h3>
+<ol>
+  <li>Dual token storage (cookie + sessionStorage)</li>
+  <li>Default JWT secret in repo/compose</li>
+  <li>Stale JWT claims / suspend-until-relogin</li>
+  <li>Schema–feature drift (Mentorship_Requests)</li>
+  <li>No ORM + manual validation → consistency risk</li>
+  <li>Client-only route protection</li>
+  <li>External dependencies for registration/email</li>
+  <li>Limited automated test surface</li>
+</ol>
+
+<h3>Questions that expose gaps if you are unprepared</h3>
+<ul>
+  <li>“Show me where Mentorship_Requests is used in code.”</li>
+  <li>“Where is the session logging UI?”</li>
+  <li>“Is Tailwind/Prisma/Redux in this project?” (answer: <strong>no</strong>)</li>
+  <li>“Does Next.js middleware enforce auth?” (<strong>no</strong>)</li>
+  <li>“What happens if MySQL is down?” (/api/health 503; boot retries)</li>
+  <li>“How do you prevent CSRF with cookie auth?” (cookie sameSite lax; no dedicated CSRF token — know this limitation)</li>
+  <li>“Can the system run fully offline including registration?” (<strong>no</strong> for sheet/email)</li>
+  <li>“Why is department not a foreign key?”</li>
+</ul>
+
+<h3>Quick viva cheat sheet</h3>
+<table>
+  <thead><tr><th>Claim</th><th>Safe answer</th></tr></thead>
+  <tbody>
+    <tr><td>Stack</td><td>Next 15 + Express + MySQL 8 + TypeScript</td></tr>
+    <tr><td>Auth</td><td>bcrypt 12 + JWT HS256 + httpOnly cookie (+ Bearer)</td></tr>
+    <tr><td>Roles</td><td>admin, alumni, student, viewer</td></tr>
+    <tr><td>Jobs</td><td>Referral Hub + LinkedIn URL required</td></tr>
+    <tr><td>Mentorship</td><td>Mentorships workflow; sessions API without UI</td></tr>
+    <tr><td>Tests</td><td>npm run test:srs (API acceptance, not Jest)</td></tr>
+    <tr><td>Out of scope</td><td>chat, AI, mobile, bulk CSV, Urdu</td></tr>
+  </tbody>
+</table>
+
+<p class="muted" style="margin-top:28px; text-align:center; font-size:10pt;">
+  End of report · Generated from read-only inspection of the AMPNS / AMS codebase
+</p>
+
+</body>
+</html>
